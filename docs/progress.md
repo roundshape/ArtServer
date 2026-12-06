@@ -2141,3 +2141,42 @@ The cause is in VectorCraft: it stores the name as given, while its own `.ai` wr
 3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to report the stored Japanese name to VectorCraft
 4. Not checked: how Illustrator opens an `.ai` of v0.25.2, with a font given in English and in Japanese; whether the descriptions of `export_document` and the README still hold
 5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
+
+## 2026-12-06 Illustrator: a font given by its Japanese name is missing
+
+### Files
+
+Made on the running server, exported as `.ai` and saved in `~/Desktop/artserver-output/`. Each `.ai` was read back: the PDF embeds HiraKakuProN-W3 in all three, and the editing data for Illustrator names the fonts as below.
+
+| File | Text | Font in the editing data |
+|---|---|---|
+| `font-name-en.ai` | 「英語名で指定 Hiragino Kaku Gothic ProN」, `font` "Hiragino Kaku Gothic ProN", 18 pt | `HiraKakuProN-W3` |
+| `font-name-ja.ai` | 「日本語名で指定 ヒラギノ角ゴ ProN」, `font` "ヒラギノ角ゴ ProN", 18 pt | `ヒラギノ角ゴ ProN-W3` |
+| `font-name-both.ai` | Both lines | Both |
+
+The export of `font-name-ja.ai` and `font-name-both.ai` warned with `TYPE_ATTRIBUTES`, that of `font-name-en.ai` with nothing.
+
+### What Illustrator showed
+
+The project owner opened them in Illustrator, on the Mac that runs ArtServer, and sent a screenshot. `font-name-ja.ai` and `font-name-both.ai` opened with the Missing Fonts dialog (環境にないフォント): one font missing, named 「ﾒ0ｮ0ﾎ0ﾒ俺0 ProN-W3」, "replaced with the default font". That is `ヒラギノ角ゴ ProN-W3` garbled: Illustrator doesn't read the Japanese in that field as written. Even read right, it isn't a PostScript name. On the artboard, the Japanese line's Japanese letters showed as boxes with only 「ProN」 readable, highlighted in pink as substituted type. `font-name-en.ai` was not reported with the dialog, taken as having opened without it; the project owner didn't say so in words. The files were not saved (their times are those of the export).
+
+So a font given by its Japanese name makes an `.ai` that Illustrator can't set right, while ArtServer's preview draws it right and `add_text` returns no warning. The cause is in the entry above: VectorCraft stores the name as given, and its `.ai` writer then writes `family-style` instead of the PostScript name. Not checked: other apps reading the `.vectorcraft` or the SVG; VectorCraft resolves the Japanese name and drew it right on the server.
+
+Why the name came garbled was not looked into.
+
+### Not answered yet
+
+- Whether Illustrator opened the text as editable type (the pink highlight suggests it), which would mean `export_document`'s description and the README are out of date for v0.25.2
+- Whether `font-name-both.ai`'s English line shows ヒラギノ角ゴ ProN W3 in the Character panel
+
+### What Claude suggested (not decided)
+
+Store the English name whatever name the font is given by, rather than ask people and the AI to give English names: a person asking for 「ヒラギノ角ゴ」 makes the AI pass the Japanese name. Where: report it to VectorCraft (the screenshot shows the effect), or, until VectorCraft fixes it, replace the crate in ArtServer as design policy chapter 8 provides (as was done with `vectorcraft-svg`).
+
+### Next steps
+
+1. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+2. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; how to fix the stored Japanese name (report to VectorCraft, a replaced crate in ArtServer, or both)
+4. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line
+5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` while the Japanese name isn't fixed
