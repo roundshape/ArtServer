@@ -189,7 +189,8 @@ pub struct PlaceUploadArgs {
 pub struct ListFontsArgs {
     /// Session handle returned by session_create.
     pub session: String,
-    /// Only families whose name contains this text (case-insensitive).
+    /// Only families whose name contains this text (case-insensitive): the English name the list gives, or a name
+    /// the font has in another language (ヒラギノ finds the Hiragino families).
     pub query: Option<String>,
     /// A family name: list its styles instead of the families.
     pub family: Option<String>,
@@ -532,7 +533,8 @@ SVG or .vectorcraft file as one group. The file is embedded, never linked. Retur
 
     #[tool(
         description = "List the font families this server can use (built into it, installed on the server and from its \
-configured font folders), or the styles of one family. Use these names for add_text and text styles; a family the server \
+configured font folders), or the styles of one family. Families are listed by their English names, and `query` also \
+matches their names in other languages. Use these names for add_text and text styles; a family the server \
 lacks is drawn with a fallback font. `bundled` names the families built into this server and not installed on its OS: \
 people who edit an exported file in another app, such as Illustrator, usually lack them, so prefer installed families \
 for files people will edit."
@@ -560,7 +562,16 @@ for files people will edit."
         };
         if let Some(Value::Array(families)) = o.get_mut("families") {
             if let Some(q) = a.query.map(|q| q.to_lowercase()) {
-                families.retain(|f| f.as_str().is_some_and(|n| n.to_lowercase().contains(&q)));
+                // The names in other languages, read from the font catalog, so off the async threads
+                let other_names = tokio::task::spawn_blocking(fonts::other_language_names)
+                    .await
+                    .map_err(|e| ErrorData::internal_error(format!("cannot read the fonts' names: {e}"), None))?;
+                families.retain(|f| {
+                    f.as_str().is_some_and(|n| {
+                        let other = other_names.get(&n.to_lowercase()).map(Vec::as_slice).unwrap_or_default();
+                        fonts::matches_query(n, other, &q)
+                    })
+                });
             }
             let shown: Vec<Value> = families.iter().filter(|f| f.as_str().is_some_and(is_bundled)).cloned().collect();
             let count = families.len();

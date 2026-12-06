@@ -50,6 +50,7 @@
   - 2026-10-25 Previews are rendered on a white background (section 4.7)
   - 2026-12-06 Updated VectorCraft to v0.25.2 (`b8e28a9`): the 305 new commands stay closed; `[patch.crates-io]` gains `hayro-cmap`, `hayro-postscript`, `linesweeper` and VectorCraft's egui fork (`ecolor`, `emath`); ISC is among the allowed licenses (section 4.7; chapters 8, 9)
   - 2026-12-06 Moved rmcp to the 3.9 series (3.9.0), which fixes RUSTSEC-2026-0457, -0461 and -0462; rmcp's MIT notice goes into the notices; unmaintained notices that ArtServer can't remove are listed in `deny.toml` with reasons (sections 4.4, 13.2; chapter 9)
+  - 2026-12-06 `list_fonts`' `query` also matches the families' names in other languages (section 7.4)
 - Status: **Adopted (approved by the project owner on 2026-10-17)**
 - Related documents:
   - `docs/DEVELOPMENT_PLAN.md`: development policy and handover document (the original source of goals and constraints)
@@ -500,6 +501,7 @@ If method 2 is chosen, the embedded fonts become fonts that ArtServer distribute
 - There is one font DB per process. The available fonts cannot be split per session.
 - If a font the AI specifies is not on the server, a fallback font is used. Make it possible to know and expose which fonts are installed on the server.
 - **The bundled fonts (2026-10-19, agreed with the project owner)**: ArtServer has VectorCraft's bundled Latin fonts (Source Sans 3, Source Serif 4, Inter, JetBrains Mono) built into the program, and the default for text without a font is Source Sans 3. Files using them look right anywhere (the glyphs are embedded), but people editing the text in another app such as Illustrator usually lack the font. So `list_fonts` marks as `bundled` the built-in families that the server's OS doesn't have installed (worked out from the font files: a built-in family that is also installed is not marked), and the server description tells the AI to use installed families for files people will edit and to name a font for every text. Changing the default font (it would differ per OS) and leaving the bundled fonts out of the build (text could not be drawn on servers without fonts) were not chosen.
+- **Font names in other languages (2026-12-06, asked by the project owner)**: VectorCraft's `text.fontList` lists each family by its English name, the one documents store, so a `query` of `ヒラギノ` found nothing, and the AI could take a font the server has as missing. `list_fonts`' `query` now also matches the names a family has in other languages. They come from VectorCraft's font catalog (`FontDb::catalog`), which reads them from the fonts' name tables when it scans the fonts, so a query reads no font file. The list still gives the English names: those are what `add_text` and the text styles take. Whether to return the names in other languages as well is not decided.
 
 ---
 

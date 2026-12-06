@@ -2031,3 +2031,58 @@ With `family` "ヒラギノ角ゴ ProN", the reply's `family` is the name as giv
 3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts`' `query` should match Japanese names (above), and whether to return them
 4. Not checked: the cost of looking up the Japanese names; which name a document stores for a font given by its Japanese name
 5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
+
+## 2026-12-06 `list_fonts` finds families by their names in other languages
+
+### Policy
+
+The project owner asked for `list_fonts` to find families by their Japanese names (the entry above), and allowed `cargo build`, `cargo test`, clippy and `cargo fmt --check`. The list still gives the English names, which `add_text` and the text styles take. Whether to return the names in other languages as well was left undecided, so it wasn't done.
+
+### How
+
+The entry above suggested `FontDb::family_display_name`. It gives one name per family, the first record that isn't English, so a family named in several languages would be found by only one of them. Instead, ArtServer reads every face of VectorCraft's font catalog (`FontDb::global().catalog().faces()`) and takes all of each family's `localized_families`. The catalog read those names from the fonts' name tables when it scanned the fonts, so a query reads no font file. It goes over the catalog's faces once per query, off the async threads. Not timed.
+
+### What changed
+
+| Item | Details |
+|---|---|
+| `src/fonts.rs` | `other_language_names`: each family's names in other languages, by its name in lower case, from the font catalog. `matches_query`: whether the query occurs in the English name or in one of the other names, ignoring case. The module's comment now covers both things `list_fonts` adds to VectorCraft's list |
+| `src/tools.rs` | `list_fonts` filters with those two when `query` is given. The tool's description says the families are listed by their English names and that `query` also matches their names in other languages; `query`'s own description gives ヒラギノ as an example |
+| `README.md` | The row of `list_fonts` |
+| `docs/design-policy.md` | The revisions, and a note in section 7.4: why, where the names come from, and what is not decided |
+| Tests (`src/fonts.rs`) | `matches_query` by the English name, by a Japanese name, and not by an unrelated one. On macOS only: the catalog gives Hiragino Sans' Japanese name, ヒラギノ角ゴシック. The Linux CI doesn't run it |
+
+### Commands run and results
+
+| Command | Result |
+|---|---|
+| `cargo build --locked` | Succeeded in 5.4s, no warnings |
+| `cargo test --locked` | All 87 passed (60 unit, 25 E2E, 2 for the PDF backend), the two new ones among them |
+| `cargo clippy --all-targets --locked` | No warnings |
+| `cargo fmt --check` | No changes |
+
+### Checked with the running server
+
+The project owner restarted ArtServer (started 22:34:35, from the build of 22:32:44, which holds the change). Claude Code called it again without reconnecting: ArtServer keeps no MCP session.
+
+| `query` | Families |
+|---|---|
+| ヒラギノ | The same 10 as for "Hiragino" (none before the change) |
+| 明朝 | Hiragino Mincho Pro, Hiragino Mincho ProN |
+| 角ゴ | Hiragino Kaku Gothic Pro, ProN, Std and StdN, Hiragino Sans, Hiragino Sans GB |
+| ゴシック | Hiragino Sans (its Japanese name is ヒラギノ角ゴシック) |
+| inter | Inter, SignPainter. SignPainter's English name holds "inter"; the result was the same before the change |
+
+The session was closed. The tools' new descriptions reach Claude Code's AI only after `/exit` and `claude -c`, so this session's AI still saw the old ones.
+
+### Not changed
+
+- With `family` given a Japanese name, the reply's `family` is still the name as given, not the English name (the entry above). Not part of this request
+
+### Next steps
+
+1. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+2. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well
+4. Not checked: which name a document stores for a font given by its Japanese name
+5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
