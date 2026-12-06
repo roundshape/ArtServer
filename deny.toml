@@ -25,6 +25,8 @@ allow = [
     "Zlib",
     "Unicode-3.0",
     "BSL-1.0",
+    # libloading (Linux only, for fontique to load fontconfig; through craft-libs' craft-font-catalog)
+    "ISC",
 ]
 confidence-threshold = 0.8
 exceptions = [
@@ -41,8 +43,9 @@ wildcards = "allow"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# The VectorCraft engine and the patched PDF backend ([patch.crates-io] in Cargo.toml)
+# The VectorCraft engine, craft-libs, and VectorCraft's fork of egui ([patch.crates-io] in Cargo.toml)
 allow-git = [
     "https://github.com/storytold/vectorcraft",
     "https://github.com/storytold/craft-libs",
+    "https://github.com/storytold/egui",
 ]

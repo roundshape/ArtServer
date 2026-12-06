@@ -8,7 +8,8 @@ which keep their own licenses. ArtServer does not relicense any of them.
 This file has two parts:
 
 1. Material compiled into ArtServer that Cargo's package metadata does not describe: the VectorCraft
-   attribution, the bundled fonts, the PDF resources and the IJG notice.
+   and craft-libs attributions, the bundled fonts and data, the PDF resources, the IJG notice and the
+   notices of crates that ship no license file.
 2. [The license texts of every Rust crate compiled into ArtServer](#rust-crates), generated from
    `Cargo.lock` by cargo about.
 
@@ -17,8 +18,8 @@ with `deny.toml`).
 
 ## VectorCraft
 
-- Source: https://github.com/storytold/vectorcraft (v0.16.0, commit `10190753ef356ce8de7592626bcb99fd69db467c`)
-- Crates used: `vectorcraft-engine`, `vectorcraft-render`, `vectorcraft-text` and the internal crates they depend on
+- Source: https://github.com/storytold/vectorcraft (v0.25.2, commit `b8e28a9f71e78638233896dab6fd709b423c83e5`)
+- Crates used: `vectorcraft-engine`, `vectorcraft-render`, `vectorcraft-text`, `vectorcraft-mcp`, `vectorcraft-format` and the internal crates they depend on
 - License: MIT OR Apache-2.0
 - Copyright (c) 2026 ArtCraft Team and the VectorCraft contributors
 
@@ -26,10 +27,20 @@ ArtServer is based on VectorCraft by the ArtCraft team. It is not an official Ve
 and is not endorsed by the ArtCraft team. The ArtCraft name, wordmark and mark are not open source and
 are not used by ArtServer (VectorCraft `docs/brand/LICENSE-brand.txt`).
 
-## craft-libs (PDF backend)
+VectorCraft compiles in the data below (VectorCraft `ASSETS.md`). Their notices follow in this file.
 
-- Source: https://github.com/storytold/craft-libs (rev `ca50d63b773c99f96e75c77ce5a1d21e7c9cda0d`; `craft-docpath` from rev `82a24b006eefa036b43c09a67fb9a3fbd17ffe63`)
-- Components: `craft-pdf`, `craft-docpath`, and the patched `krilla`, `hayro-syntax`, `hayro-interpret`, `hayro-jbig2`
+- **Indic hyphenation patterns** (in `vectorcraft-text`) — Hindi, Marathi, Gujarati, Bengali, Punjabi,
+  Tamil, Telugu, Kannada, Malayalam, Odia and Assamese, by Santhosh Thottingal, unmodified. Each file
+  offers MIT, LGPL or GPL; ArtServer uses them under MIT.
+- **Fogra characterization data FOGRA51 and FOGRA52** (in `vectorcraft-color`) — source: Fogra,
+  unmodified, under Fogra's terms.
+
+## craft-libs
+
+- Source: https://github.com/storytold/craft-libs (rev `052344f6f86bbcbf44d97259a5720bf7049b2637`)
+- Components: `craft` and the `craft-*` crates it and VectorCraft use (the [Rust crates](#rust-crates)
+  section lists them), and the patched `krilla`, `hayro-syntax`, `hayro-interpret`, `hayro-jbig2`,
+  `hayro-cmap`, `hayro-postscript` and `linesweeper`
 - License: MIT OR Apache-2.0
 - Copyright (c) 2026 ArtCraft Team and the craft-libs contributors; Copyright (c) The Hayro Authors
 
@@ -41,6 +52,18 @@ The PDF reader compiles in the resources below. Their license texts follow in th
   Authors; original code copyright 2014 Foxit Software Inc.
 - **ICC profiles** — `CGATS001Compat-v2-micro.icc` in `hayro-interpret` (Clinton Ingram) and the
   profiles shipped with `krilla` are dedicated to the public domain under CC0-1.0.
+
+Other craft-libs crates compile in the data below (craft-libs `ATTRIBUTION.md`).
+
+- **ICC profiles in `craft-cms`** — `photocraft-coated-cmyk.icc` (PhotoCraft contributors) and
+  `craft-coated-fogra39.icc` (craft-libs contributors, computed from Fogra's FOGRA39
+  characterization data) are dedicated to the public domain under CC0-1.0.
+- **Unicode CLDR and ICU data in `craft-i18n`** — collation, number and date data from CLDR 48.2.1
+  and ICU 78.1, Copyright © Unicode, Inc., under the Unicode License v3 (its text is in the
+  [Rust crates](#rust-crates) section).
+- **English word list in `craft-proof`** — from Grady Ward's Moby Hyphenator II, in the public domain.
+- **X11 color names in `craft-image-codecs`** — the names and values of X.Org's `rgb.txt`. The
+  license text follows in this file.
 
 craft-libs vendors krilla 0.8.2 (https://github.com/LaurenzV/krilla, upstream commit
 `3ffdf0588cf98050aad6edba51ca70162e1fb5b5`, MIT OR Apache-2.0) without its license files, so the
@@ -75,10 +98,18 @@ SOFTWARE.
 The `jpeg-encoder` crate is licensed under (MIT OR Apache-2.0) AND IJG. As the IJG License requires:
 this software is based in part on the work of the Independent JPEG Group.
 
+## zune-inflate
+
+`zune-inflate` 0.2.54 (through `exr`) ships no license file, so the [Rust crates](#rust-crates) section
+lists it under the generic MIT License text. Its repository (https://github.com/etemesi254/zune-image,
+commit `69502ce83fdfecdd0beefd677e2abb3781b29d98`, `LICENSE.md`) gives the copyright notice:
+Copyright (c) 2022 zune-image developers.
+
 ## Fonts bundled by vectorcraft-text
 
 Compiled in through the `bundled-fonts` feature. All are licensed under the SIL Open Font License 1.1.
 The fonts may not be sold by themselves. Fonts embedded in exported documents are permitted by the OFL.
+ArtServer is built without `CRAFT_FONTS_DIR`, so vectorcraft-text embeds none of the craft-fonts faces.
 
 | Font | Reserved Font Name |
 |---|---|
@@ -252,6 +283,102 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 // THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## Indic hyphenation patterns
+
+The files `hyph-{hi,mr,gu,bn,pa,ta,te,kn,ml,or,as}.tex` of the hyph-utf8 package
+(https://github.com/hyphenation/tex-hyphen, commit `5684c0f51c0b81133db2efbe60a408b4155a3ff5`;
+original source https://github.com/santhoshtr/hyphenation/), used under the MIT option:
+
+```text
+Copyright (C) 2016 Santhosh Thottingal
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## Fogra characterization data
+
+`FOGRA51.txt` and `FOGRA52.txt` (Fogra Forschungsgesellschaft Druck e.V., www.fogra.org) are compiled in
+unmodified. VectorCraft computes its Coated CMYK (FOGRA51) and Uncoated CMYK (FOGRA52) working spaces
+from them. `craft-coated-fogra39.icc` in craft-libs is computed from Fogra's FOGRA39 data. Fogra's terms
+(https://fogra.org/en/downloads/work-tools/characterisation-data):
+
+> Free use and redistribution of the Fogra characterisation data is permitted, including
+> redistribution as part of commercial and non-commercial software, provided that the data are
+> distributed unmodified and Fogra is identified as the source. The designation FOGRAxx may be used
+> solely to identify the respective reference data. Such use does not imply certification, approval
+> or endorsement by Fogra.
+
+## X11 color names
+
+From X.Org's `rgb.txt` (https://gitlab.freedesktop.org/xorg/app/rgb, `COPYING` at commit
+`fb06ee0b71ec15d63b6ee4797f954187ec014a37`):
+
+```text
+Copyright 1985, 1989, 1998  The Open Group
+
+Permission to use, copy, modify, distribute, and sell this software and its
+documentation for any purpose is hereby granted without fee, provided that
+the above copyright notice appear in all copies and that both that
+copyright notice and this permission notice appear in supporting
+documentation.
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE OPEN GROUP BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+Except as contained in this notice, the name of The Open Group shall
+not be used in advertising or otherwise to promote the sale, use or
+other dealings in this Software without prior written authorization
+from The Open Group.
+
+Copyright (c) 1994, 2008, Oracle and/or its affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice (including the next
+paragraph) shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ```
 
 ## Rust crates

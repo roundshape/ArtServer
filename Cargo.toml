@@ -9,13 +9,13 @@ publish = false
 
 [dependencies]
 # The VectorCraft engine, pinned to a commit (docs/design-policy.md chapter 8)
-vectorcraft-engine = { git = "https://github.com/storytold/vectorcraft", rev = "10190753ef356ce8de7592626bcb99fd69db467c" }
-vectorcraft-render = { git = "https://github.com/storytold/vectorcraft", rev = "10190753ef356ce8de7592626bcb99fd69db467c" }
-vectorcraft-text = { git = "https://github.com/storytold/vectorcraft", rev = "10190753ef356ce8de7592626bcb99fd69db467c" }
+vectorcraft-engine = { git = "https://github.com/storytold/vectorcraft", rev = "b8e28a9f71e78638233896dab6fd709b423c83e5" }
+vectorcraft-render = { git = "https://github.com/storytold/vectorcraft", rev = "b8e28a9f71e78638233896dab6fd709b423c83e5" }
+vectorcraft-text = { git = "https://github.com/storytold/vectorcraft", rev = "b8e28a9f71e78638233896dab6fd709b423c83e5" }
 # Only the tool part of VectorCraft's MCP (call_tool and Backend; docs/design-policy.md section 4.7)
-vectorcraft-mcp = { git = "https://github.com/storytold/vectorcraft", rev = "10190753ef356ce8de7592626bcb99fd69db467c" }
+vectorcraft-mcp = { git = "https://github.com/storytold/vectorcraft", rev = "b8e28a9f71e78638233896dab6fd709b423c83e5" }
 # The native .vectorcraft format, to tell uploaded files in it from their contents (src/uploads.rs)
-vectorcraft-format = { git = "https://github.com/storytold/vectorcraft", rev = "10190753ef356ce8de7592626bcb99fd69db467c" }
+vectorcraft-format = { git = "https://github.com/storytold/vectorcraft", rev = "b8e28a9f71e78638233896dab6fd709b423c83e5" }
 
 # MCP (the official Rust SDK). Pinned to the minor version, because the transport sometimes changes between minor versions
 rmcp = { version = "~3.5", features = ["server", "macros", "transport-streamable-http-server"] }
@@ -51,20 +51,31 @@ panic = "deny"
 todo = "deny"
 unimplemented = "deny"
 
-# VectorCraft's workspace settings don't carry over to dependents, so they are copied here (VectorCraft Cargo.toml:116-130)
+# VectorCraft's workspace settings don't carry over to dependents, so they are copied here (VectorCraft v0.25.2 Cargo.toml:181-193).
+# ArtServer keeps line tables, so panics and backtraces name file and line; dependencies carry no debug info
 [profile.dev.package."*"]
 opt-level = 2
+debug = false
 
 [profile.dev]
 opt-level = 1
+debug = "line-tables-only"
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
 
-# Replace the PDF backend with craft-libs' patched version. Keep this in sync when raising VectorCraft's rev
+# Copied from VectorCraft's [patch.crates-io]; keep this in sync when raising VectorCraft's rev. Only the entries for
+# crates in ArtServer's build are copied (VectorCraft's egui and winit entries are for its desktop app):
+# - craft-libs' patched PDF backend (hayro-*, krilla) and sweep line of path operations (linesweeper)
+# - VectorCraft's fork of egui, for ecolor and emath, which craft-libs' craft-theme and craft-behavior use
 [patch.crates-io]
-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "ca50d63b773c99f96e75c77ce5a1d21e7c9cda0d" }
-hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "ca50d63b773c99f96e75c77ce5a1d21e7c9cda0d" }
-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "ca50d63b773c99f96e75c77ce5a1d21e7c9cda0d" }
-krilla = { git = "https://github.com/storytold/craft-libs", rev = "ca50d63b773c99f96e75c77ce5a1d21e7c9cda0d" }
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "052344f6f86bbcbf44d97259a5720bf7049b2637" }
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "8358d9ab9e0313462ffdb5bdc6980014c65d2a10" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "8358d9ab9e0313462ffdb5bdc6980014c65d2a10" }

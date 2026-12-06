@@ -7,8 +7,16 @@
 
 const LOCK: &str = include_str!("../Cargo.lock");
 
-/// The crates `[patch.crates-io]` replaces. Each must resolve once, from the revision craft-pdf comes from
-const PATCHED: &[&str] = &["krilla", "hayro-syntax", "hayro-interpret", "hayro-jbig2"];
+/// The PDF crates `[patch.crates-io]` replaces (the same list as VectorCraft's `xtask/src/pdf_deps.rs`). Each must
+/// resolve once, from the revision craft-pdf comes from
+const PATCHED: &[&str] = &[
+    "krilla",
+    "hayro-syntax",
+    "hayro-interpret",
+    "hayro-jbig2",
+    "hayro-cmap",
+    "hayro-postscript",
+];
 
 /// The sources of the packages named `name` in a lockfile ("none" for a path dependency)
 fn sources<'a>(lock: &'a str, name: &str) -> Vec<&'a str> {
