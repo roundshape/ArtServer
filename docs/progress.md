@@ -2090,3 +2090,54 @@ Committed as `f41173e` and pushed. The Linux CI (run 47656318434, `cargo check -
 3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well
 4. Not checked: which name a document stores for a font given by its Japanese name
 5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
+
+## 2026-12-06 A font given by its Japanese name is stored by that name
+
+The project owner asked which name a document stores when a font is given by its Japanese name (left unchecked above). Read in VectorCraft v0.25.2 (`b8e28a9`), then tried on the running server. Nothing was changed.
+
+### What is stored
+
+The name as given: it isn't turned into the English name. `add_text` passes `font` to `text.create` unchanged, and `text.create` puts it in the character style as it is (`crates/engine/src/cmd/create.rs:1108` in `new_type_style`: `style.font_family = f.to_string()`).
+
+### Tried on the running server
+
+Text set with `font` "ヒラギノ角ゴ ProN", and the same text with "Hiragino Kaku Gothic ProN", each in a document of its own and both in one.
+
+| Where | Given in Japanese | Given in English |
+|---|---|---|
+| The document (`document.node`) | `ヒラギノ角ゴ ProN`, style W3 | `Hiragino Kaku Gothic ProN`, style W3 |
+| `.vectorcraft` | `ヒラギノ角ゴ ProN` | `Hiragino Kaku Gothic ProN` |
+| SVG's `font-family` | `'ヒラギノ角ゴ ProN', sans-serif` | `'Hiragino Kaku Gothic ProN', sans-serif` |
+| `.ai`, the PDF's embedded font | HiraKakuProN-W3 | HiraKakuProN-W3 |
+| `.ai`, the editing data for Illustrator: the font in its text document | `ヒラギノ角ゴ ProN-W3` | `HiraKakuProN-W3` |
+| `.ai` export's warnings | `TYPE_ATTRIBUTES` ("attributes of type other than its font, size, … are left out of the editing data for other apps") | None |
+| `text.fonts` | Two entries for the one face when both are in a document, each resolved to Hiragino Kaku Gothic ProN W3, `status` exact | |
+
+Both draw in Hiragino Kaku Gothic ProN W3, and `text.missingFonts` found none. The warning came with the same text given in Japanese and not with it given in English, so it is the font name that raises it. The `.ai`'s editing data was read by taking the stream after `%AI24_ZStandard_Data` (zstd), then the ASCII85 text document after `/AI11TextDocument`. The files are in the session's scratchpad, not kept.
+
+### Why the `.ai` differs
+
+Since v0.25.2 the `.ai` holds editing data for Illustrator (`%%Creator: VectorCraft, editing data for Illustrator`, `crates/eps/src/ai_editing.rs:262`). Its writer names a font by the installed face's PostScript name only when the face's family is the style's family exactly (`crates/eps/src/ai_editing/writer/texts.rs:623` in `font_name`). The face's family is the English name, so a Japanese name falls back to `family-style`. `font_kept` (`texts.rs:681-689`) compares the family read back from that record with the style's family in the same way, finds them different, and the writer warns with `TYPE_ATTRIBUTES` (`crates/eps/src/ai_editing/writer.rs:1654`). By that code, only the spelling of the font differs; the warning names much more.
+
+### Where it hurts
+
+- Opening the `.ai` in Illustrator: its editing data names the font `ヒラギノ角ゴ ProN-W3`, not a PostScript name, so Illustrator may not find the font and set the text in another. Not checked in Illustrator
+- The warning reads as if underline, kerning, styles and more were lost, so the AI or a person can take it wrongly
+- The SVG names the font in Japanese. Whether other apps take that name was not checked
+- Nothing tells the AI: `add_text` returns no warning, and the text draws right. The AI usually takes the English names `list_fonts` gives, but may pass a name a person gave it in Japanese
+
+### What Claude suggested (not decided)
+
+The cause is in VectorCraft: it stores the name as given, while its own `.ai` writer expects the English name. VectorCraft already has `FontDb::canonical`, which turns any of a family's names into its English one, so the commands that take a font (`text.create`, `text.setStyle` and the like) could store that. If the project owner reports it to VectorCraft, Claude drafts where to send it and what to write. Doing it in ArtServer would mean changing every way in that takes a font (`add_text`, `text.setStyle`, `text.setRangeStyle`, character styles), a way around rather than a fix.
+
+### Noticed on the way (not checked)
+
+`export_document`'s description (`src/tools.rs:236`) and the README (`README.md:161`) say Illustrator opens the `.ai` as PDF artwork. The `.ai` of v0.25.2 holds editing data for Illustrator, so that may no longer be so.
+
+### Next steps
+
+1. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+2. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to report the stored Japanese name to VectorCraft
+4. Not checked: how Illustrator opens an `.ai` of v0.25.2, with a font given in English and in Japanese; whether the descriptions of `export_document` and the README still hold
+5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
