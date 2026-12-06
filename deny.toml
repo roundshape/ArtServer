@@ -13,7 +13,13 @@ targets = [
 exclude-dev = true
 
 [advisories]
-ignore = []
+# Unmaintained notices, not vulnerabilities. They come through VectorCraft's dependencies, and ArtServer can't remove them
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained. Through craft-libs' craft-i18n; no maintained version to move to" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names is merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus 5)" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant is merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus 5)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive is merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus 5)" },
+]
 
 [licenses]
 # GPL / LGPL / MPL / proprietary licenses are not allowed
