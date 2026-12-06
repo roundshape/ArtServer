@@ -18,7 +18,7 @@ vectorcraft-mcp = { git = "https://github.com/storytold/vectorcraft", rev = "b8e
 vectorcraft-format = { git = "https://github.com/storytold/vectorcraft", rev = "b8e28a9f71e78638233896dab6fd709b423c83e5" }
 
 # MCP (the official Rust SDK). Pinned to the minor version, because the transport sometimes changes between minor versions
-rmcp = { version = "~3.5", features = ["server", "macros", "transport-streamable-http-server"] }
+rmcp = { version = "~3.9", features = ["server", "macros", "transport-streamable-http-server"] }
 axum = "0.8"
 http = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
@@ -35,7 +35,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
-rmcp = { version = "~3.5", features = ["client", "transport-streamable-http-client-reqwest"] }
+rmcp = { version = "~3.9", features = ["client", "transport-streamable-http-client-reqwest"] }
 reqwest = { version = "0.13", features = ["json"] }
 # Reads the pixels of previews in a test. Already in Cargo.lock, through the image crate VectorCraft uses
 png = "0.18"

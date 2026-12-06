@@ -270,7 +270,7 @@ The MVP assumes "trusted users and local use", and **states these clearly as kno
 | # | Issue | Action |
 |---|---|---|
 | 1 | Rust is not installed on the development machine (1.95 or later is required) | Ask the project owner whether it can be installed with rustup → **Installed (2026-10-17)**: Homebrew's `rust` (1.99.1), not rustup (design policy section 13.1 #2) |
-| 2 | How to implement the MCP protocol layer (use the official Rust SDK `rmcp` etc., or implement it ourselves) | Decide when implementation starts, after checking each candidate's latest version and its Streamable HTTP support → **Decided: rmcp 3.5 series** (design policy section 13.2 #1) |
+| 2 | How to implement the MCP protocol layer (use the official Rust SDK `rmcp` etc., or implement it ourselves) | Decide when implementation starts, after checking each candidate's latest version and its Streamable HTTP support → **Decided: rmcp 3.5 series** (the 3.9 series since 2026-12-06) (design policy section 13.2 #1) |
 | 3 | Whether the build passes without `[patch.crates-io]` | No real impact, since the plan is to copy the patch. Check at build time → **Not tried**: the patch is copied, and `Cargo.lock` uses the craft-libs versions (progress log 2026-10-17) |
 | 4 | Confirming third-party licenses | Confirm by running `cargo deny` / `cargo about` on the ArtServer side → **Done (2026-10-18)**: no GPL / LGPL / MPL (design policy section 13.2 #4) |
 | 5 | Policy for CJK fonts such as Japanese (install on the server / embed with `CRAFT_FONTS_DIR` / add at runtime) | Decide in Phase 2. High priority for print use → **Not done for now (2026-10-19)**: the fonts installed in the OS and `--font-dirs` serve; embedding fonts in the build is not done (design policy section 13.2 #5) |

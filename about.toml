@@ -189,6 +189,19 @@ clarify = { license = "BSD-3-Clause", files = [{ path = "LICENSE", license = "BS
 [libm]
 clarify = { license = "MIT", files = [{ path = "LICENSE.txt", license = "MIT", start = "Permission is hereby granted", end = "SOFTWARE.", checksum = "21a2121221d2a35df2d8d333d00a61ed240446b6107092741ff996941acdc919" }] }
 
+# The MCP SDK is moving from MIT to Apache-2.0, and code whose authors haven't agreed stays under MIT. Its LICENSE has the note
+# on this with the Apache-2.0 text, then the MIT text with its copyright line; both parts are cut out. Cargo.toml says only Apache-2.0
+[rmcp]
+clarify = { license = "Apache-2.0 AND MIT", files = [
+    { path = "LICENSE", license = "Apache-2.0", start = "The MCP project is undergoing", end = "END OF TERMS AND CONDITIONS", checksum = "6c340d631a813f63edc52405453967f8f9f46c10255d5752cd41850b48ab42d3" },
+    { path = "LICENSE", license = "MIT", start = "Copyright (c) 2024-2025 Model Context Protocol", end = "SOFTWARE.", checksum = "a403f7ef905cd68df03a304a8c169dc7b3c5c50e4dba17c0ce8c58421055bd43" },
+] }
+[rmcp-macros]
+clarify = { license = "Apache-2.0 AND MIT", files = [
+    { path = "LICENSE", license = "Apache-2.0", start = "The MCP project is undergoing", end = "END OF TERMS AND CONDITIONS", checksum = "6c340d631a813f63edc52405453967f8f9f46c10255d5752cd41850b48ab42d3" },
+    { path = "LICENSE", license = "MIT", start = "Copyright (c) 2024-2025 Model Context Protocol", end = "SOFTWARE.", checksum = "a403f7ef905cd68df03a304a8c169dc7b3c5c50e4dba17c0ce8c58421055bd43" },
+] }
+
 # Below: crates without a LICENSE file, whose texts are fetched from the original repositories
 [alloc-stdlib]
 clarify = { license = "BSD-3-Clause", git = [{ path = "LICENSE", license = "BSD-3-Clause", checksum = "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae" }] }
