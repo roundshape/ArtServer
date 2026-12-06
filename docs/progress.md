@@ -1948,3 +1948,39 @@ rmcp 3.10 to 3.12.1 are out too. They were not read, and the project owner asked
 3. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
 4. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation
 5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) can be deleted on the project owner's word
+
+## 2026-12-06 Checked from Claude Code with rmcp 3.9
+
+### Where things stood
+
+ArtServer was running from the build with rmcp 3.9: the process started at 22:06:40, from `target/debug/artserver` built at 21:52:52, after `Cargo.toml` and `Cargo.lock` moved to rmcp 3.9 (21:48–21:49). The only rmcp source paths in that binary are rmcp-3.9.0. Claude Code ran in the ArtServer folder, with `artserver` set up there as an HTTP server (`http://127.0.0.1:8471/mcp`). This is the check from Claude Code that the entries above left undone.
+
+The project owner asked for a 400×300 pt document with 「rmcp 3.9 の確認」 in Hiragino Kaku Gothic and a blue circle below it, a preview, an `.ai` export saved to `~/Desktop/artserver-output/rmcp39-check.ai`, and then closing the session.
+
+### Tools called and results
+
+| Tool | Result |
+|---|---|
+| `session_create` | A session |
+| `document_new` | 400×300 pt, one artboard |
+| `list_fonts` | `query` "ヒラギノ" found no family. `query` "Hiragino" found 10, among them Hiragino Kaku Gothic Pro, ProN, Std and StdN, with `bundled` empty. Hiragino Kaku Gothic ProN was used |
+| `add_text` | 「rmcp 3.9 の確認」, 28 pt, black, point type with `justify` center at x 200, baseline y 80. Its bounds (x 90.7, width 218.6) are centred on the artboard |
+| `draw_shape` | An ellipse, 120×120 pt at (140, 120), fill #1E64DC, stroke none |
+| `render_preview` | As asked: the text, and the circle below it |
+| `doc_inspect` | The two objects as above, colour mode RGB |
+| `export_document` (`ai`) | 14,181 bytes, no warnings, as a download URL. `curl` saved it to `~/Desktop/artserver-output/rmcp39-check.ai`, at the same size. The file starts with `%PDF-1.7` and embeds a subset of HiraKakuProN-W3 |
+| `session_close` | Closed |
+
+No tool returned an error. Claude Code's MCP client worked with rmcp 3.9.
+
+### Not checked
+
+- `rmcp39-check.ai` opened in Illustrator or in the VectorCraft desktop app
+- Why `list_fonts` found nothing for "ヒラギノ": the families are listed under their English names. Not looked into
+
+### Next steps
+
+1. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+2. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` should find a family by its Japanese name
+4. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
