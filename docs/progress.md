@@ -2075,6 +2075,10 @@ The project owner restarted ArtServer (started 22:34:35, from the build of 22:32
 
 The session was closed. The tools' new descriptions reach Claude Code's AI only after `/exit` and `claude -c`, so this session's AI still saw the old ones.
 
+### Committed
+
+Committed as `f41173e` and pushed. The Linux CI (run 47656318434, `cargo check --locked`) succeeded in 25s: the cache of the dependencies, from the run of `eaee003`, was restored in 17s, and the check took 4s. The CI doesn't run the tests, and its check doesn't compile them, so the macOS-only test is not involved.
+
 ### Not changed
 
 - With `family` given a Japanese name, the reply's `family` is still the name as given, not the English name (the entry above). Not part of this request
