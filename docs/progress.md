@@ -1984,3 +1984,49 @@ No tool returned an error. Claude Code's MCP client worked with rmcp 3.9.
 2. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
 3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` should find a family by its Japanese name
 4. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
+
+## 2026-12-06 Why `list_fonts` finds nothing for "ヒラギノ"
+
+The project owner asked why, after the check above. Read in ArtServer's code and in VectorCraft v0.25.2 (`b8e28a9`), then tried on the running server. Nothing was changed.
+
+### Cause
+
+`list_fonts`' `query` looks only at English family names, so a query in Japanese never matches. It is how ArtServer filters, not a bug in VectorCraft.
+
+- `list_fonts` takes its families from `text.fontList` (`src/tools.rs:548`). VectorCraft documents that list as English names only (`crates/engine/src/cmd/fonts.rs:52`: "each the family's English (canonical) name … Show Font Names in English only changes the UI menu labels, not this list"). `font_list` returns `menu_family_list()` (`fonts.rs:1248`)
+- ArtServer keeps the families whose lowercased name contains the lowercased `query` (`src/tools.rs:562-563`). It has done so since `cfd7855` (2026-10-18). Neither the README nor the tool's description says the names are English
+
+### What VectorCraft knows of Japanese names
+
+- A face keeps its non-English family name, `native_family` (`crates/text/src/fontdb/face.rs:170`). `FontDb::family_display_name(family, english)` (`crates/text/src/fontdb/db.rs:231`) gives it, for installed families too. Only the desktop app's font menus call it (`crates/ui-egui/src/menus/submenus.rs:84`)
+- `FontDb::canonical` (`crates/text/src/fontdb/lookup.rs:100`) turns any of a family's names, in any language, into its English name, as long as the whole name matches (case and anything but letters and digits ignored). A part of a name doesn't match
+
+### Tried on the running server
+
+| Call | Result |
+|---|---|
+| `list_fonts` with `query` "ヒラギノ" | No family (the check above) |
+| `list_fonts` with `family` "ヒラギノ角ゴ ProN" | Found: styles W3 and W6, `bundled` false |
+| `list_fonts` with `family` "ヒラギノ" | Error: font family `ヒラギノ` is not available |
+
+The session was closed.
+
+### Where it hurts
+
+Asked for a font by its Japanese name, the AI searches `query` in Japanese, finds nothing, and may take the font as missing: it picks another, or tells the person the server lacks it. With Hiragino the AI knows the English name and can search again, as it did above. With a Japanese font whose English name the AI doesn't know, a font the server has goes unused.
+
+### What Claude suggested (not decided)
+
+Let `query` match the Japanese names as well, through `family_display_name`, and still return the English names. ArtServer already uses `FontDb`, so VectorCraft needn't change. Not checked: what it costs to look up the names of every family (macOS has hundreds), and whether it reads font files. Whether to return the Japanese name alongside is the project owner's to decide.
+
+### Noticed on the way (effect not checked)
+
+With `family` "ヒラギノ角ゴ ProN", the reply's `family` is the name as given, not the English name. `font_list` means to answer with the font's own name (comment at `fonts.rs:1228`), but finds it only by comparing with the English names, ignoring ASCII case, so a Japanese name comes back unchanged. Which name a document stores when the AI then gives this one to `add_text` was not checked.
+
+### Next steps
+
+1. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+2. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts`' `query` should match Japanese names (above), and whether to return them
+4. Not checked: the cost of looking up the Japanese names; which name a document stores for a font given by its Japanese name
+5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word
