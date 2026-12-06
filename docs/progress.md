@@ -1767,3 +1767,86 @@ The PDF-compatible `.ai` stays the best of these, and the project owner closed t
 1. Follow #4128; when a release has the fix, update and check in the desktop app that text with no font style named opens without a notice
 2. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
 3. Not decided: process isolation
+
+## 2026-12-06 VectorCraft v0.25.2 read against v0.16.0 (nothing changed)
+
+### Policy
+
+Six weeks after the entry before, the project owner asked where the work stood, whether to follow VectorCraft, and then for the latest source to be read. Everything here comes from reading the source of the tags `v0.16.0` and `v0.25.2` in a clone of storytold/vectorcraft, and of craft-libs at `052344f`; nothing was built and nothing in ArtServer changed. Counts made by scripts reading the source are approximate.
+
+### Where things stood
+
+| Item | State |
+|---|---|
+| ArtServer | `main` at `5052917`, the same as `origin/main`, no uncommitted changes; still on VectorCraft v0.16.0 |
+| GitHub | No issues or pull requests; 0 open Dependabot alerts; 0 open secret scanning alerts; the last CI run (40191330958) succeeded |
+| storytold/vectorcraft#4128 | Closed on 2026-10-26: `311b343` (PR #4250). First released in v0.18.0 (2026-10-28) |
+| VectorCraft releases | The latest is v0.25.2 (`b8e28a9f71e78638233896dab6fd709b423c83e5`, 2026-12-03): 13 releases after v0.16.0 (v0.17.0 to v0.25.2), 9,359 commits without merges. `main` has gone on since |
+
+### ArtServer's code
+
+What ArtServer calls in VectorCraft, compared between the two tags:
+
+| Item | v0.25.2 |
+|---|---|
+| `Backend` (`call`, `has_ui`, `describe`) | Same |
+| `call_tool`, `tool_definitions`, `ToolResult` (`content`, `is_error`) | Same. The tool code is split into `crates/mcp/src/tools/` (`definitions.rs`, `dispatch.rs`, `handlers.rs`) |
+| `Session::execute`, `Session::check_params`, `steps::resolve`, `find_command`, `file_access::AutomationRoots::new`, `file_access::confine`, `cancel` (from `vectorcraft-doc`) | Same signatures. `find_command` also finds the commands of installed plug-ins |
+| `FontDb::global`, `with_font_dirs`, `families`, `scan_in_background`, `set_user_font_dirs`, `set_default_threads` | Same, moved within their crates |
+| `vectorcraft_format::sniff` | Same form, now re-exported from craft-libs' `vectorcraft-format` |
+| The allowlist | All 626 ids are in the engine's source: 616 as `cmd!` declarations, and the 10 `edit.colors.*` declared in `crates/engine/src/cmd/colorcmds.rs` another way. None was removed. ArtServer's test that every allowlisted id exists checks this at runtime |
+| The 16 VectorCraft tools ArtServer exposes | All there. The top-level arguments are the same, except `anchors` added to `draw_shape` and `traceViews` to `render_preview`. The new tool `answer_dialog` is for the desktop app and isn't on ArtServer's list |
+| Commands the tools' code names | All on the allowlist. Backend methods new since v0.16.0: `document.json` and `app.export` (called only by upstream's `Headless` backend and its MCP resources) and `ui.dialog.*` (the desktop app) |
+| `rust-version` | 1.95, unchanged |
+
+- `traceViews`: `GuardedBackend::render` (`src/backend.rs`) passes only `scale` and `artboard`, so a preview asked for with `traceViews` comes back without them, and the AI isn't told.
+- Unknown arguments: since `74863fa` (2026-11-05, first released in v0.23.0), `Session::execute` refuses keys a command doesn't name in every build; in v0.16.0 that check ran only in tests (`#[cfg(test)]`). From then on, the check in `execute_checked` (`src/engine_host.rs`), added for that reason, repeats the engine's.
+- #4128: `text.create` (`crates/engine/src/cmd/create.rs:1115`) and `text.setStyle` (`crates/engine/src/cmd/typecmd.rs:1011`) take the family's closest style when the family lacks the one kept.
+
+### Security
+
+- Upstream made 17 commits whose subjects start with "Security" from 2026-10-23 to 2026-10-25, first released in v0.17.0 (2026-10-25) and v0.18.0. Among them: bounds for text layout, shaping, font names and embedding (#3880); budgets for building the document model (live art, clipping, placed documents, path reading, native entries); which paths may be read and written for stored paths, linked files, placed documents, font folders, recovery areas and atomic saves; bounds for rendering and PDF export; EPS and legacy Illustrator bounds (#3883); document model bounds (#3888). ArtServer opens uploaded files with the engine, so these apply to it.
+- New readers in the engine: HEIC and HEIF (`heic-rs`, feature `heif`, on by default), JPEG XL (`jxl-oxide`), TIFF, PSD (`craft-psd`) and CorelDRAW (`craft-cdr`, `cfb`). Uploads take only PDF, SVG, PNG, JPEG and `.vectorcraft`, told from the first bytes, so a file in one of these formats doesn't reach them directly. Whether an image embedded in a `.vectorcraft` or an SVG can reach them was not checked.
+- JavaScript: VectorCraft has its own interpreter (`crates/js`). Scripts start only from `script.run` and `script.startup.run` (`crates/engine/src/cmd/scripts.rs`), closed like every `script.*` command.
+- Plug-ins: `Session::new` sets no plug-in folder (`crates/engine/src/session/documents.rs:111`), so none load; `plugin.*` is closed.
+- Processes and network: the only process started in the crates read is `/usr/sbin/sysctl -n hw.memsize` on macOS, to read the memory size (`physical_memory`, `crates/render/src/images.rs`). They hold no network code; the client `vectorcraft-mcp` uses to reach the desktop app moved to craft-libs (`craft` with the feature `automation`), and ArtServer doesn't use it.
+- Path keys: the engine's own list (`FILE_KEYS` in `crates/engine/src/cmd/plugin_call.rs`, used by `file_access::is_path_key`) has `dir`, `directory`, `sourceFolder`, `diffPath`, `fontsFolder`, `pluginsFolder`, `recoveryFolder` and `templatesFolder`, which `PATH_KEYS` in `src/policy.rs` lacks (`PATH_KEYS` has `destination`, which the engine's list lacks). A script listing the commands whose parameter descriptions name any of these keys found only `path`, `paths`, `file` and `files` among the allowlisted ones; the other keys belong to closed commands (`document.compare`, `prefs.*`, `plugin.*`). The engine's folder limits apply in any case.
+
+### New commands
+
+- 796 ids in v0.16.0 and 1,101 in v0.25.2: 305 added, none removed; 62 namespaces became 69. Counted from the `cmd!` declarations and the macro of the character and paragraph styles, so ids declared another way (such as `edit.colors.*`) are missed; the runtime count of 2026-10-19 was 779, at v0.13.1.
+- The most new ids: `addon` 97 (add-ons built into the engine), `object` 23, `text` 19, `symbol` 14, `type` 13, `select` 11, `script` 10, `plugin` 8, `document` 8, `brush` 8.
+- All stay closed until classified, and the update doesn't need them classified.
+
+### Dependencies and licenses
+
+- `[patch.crates-io]`: upstream's has 22 entries (4 in v0.16.0), at craft-libs `052344f` (was `ca50d63`). New ones ArtServer needs at least: `hayro-cmap`, `hayro-postscript` and `linesweeper`. Most of the rest are egui and winit for the desktop app.
+- New dependencies of `vectorcraft-engine`: `cfb`, `chrono`, `craft-cdr`, `craft-codepage`, `craft-doc`, `craft-image-codecs`, `craft-proof`, `craft-psd`, `craft-xml`, `encoding_rs`, `heic-rs`, `jxl-color`, `jxl-grid`, `jxl-oxide`, `tiff`, `vectorcraft-apischema`, `vectorcraft-js` and `vectorcraft-three-d`; `roxmltree` left. `vectorcraft-mcp` gained `craft` (`automation`) and `craft-image-codecs`, and `vectorcraft-text` gained `craft` (`font-catalog-system`).
+- Licenses, read from the crates in the local registry cache at the versions of upstream's `Cargo.lock`: `heic-rs` 0.1.4 MIT OR Apache-2.0, `cfb` 0.15.0 MIT, `jxl-oxide` 0.12.6 MIT OR Apache-2.0, `tiff` 0.11.3 MIT, `encoding_rs` 0.8.42 (Apache-2.0 OR MIT) AND BSD-3-Clause: all inside `deny.toml`'s list. Not checked: `jxl-color`, `jxl-grid`, and the license files of the new craft-libs crates (`about.toml` may need `clarify` entries).
+- Size: in upstream's `Cargo.lock`, the crates reachable from the five ArtServer uses, counted by name, were 259 at v0.16.0 (ArtServer's own `Cargo.lock` has 387 names in 405 packages) and are 836 at v0.25.2, egui, winit and wgpu among them, through `vectorcraft-text` → `craft`. But the lock merges the features of the whole workspace (the desktop app turns on `craft`'s `ui`), and by what was read the features the five crates turn on (`font-catalog-system`, and `automation` with `keymap`) don't require the GUI crates. What ArtServer would build is for `cargo tree` to tell, which needs the dependencies downloaded.
+
+### Known limitations in the README
+
+- SVG export still adds a generic family (`generic_fallback`, `crates/svg/src/css.rs:91`), so the note on Illustrator's font warning stands.
+- The `.ai` writer still writes none of Illustrator's own data (`AIPrivateData`), so the note on Illustrator splitting texts stands.
+
+### Commands run and results
+
+| Command | Result |
+|---|---|
+| `git ls-remote --tags origin` (storytold/vectorcraft) | The latest release is v0.25.2 |
+| `gh issue view 4128 -R storytold/vectorcraft`; `gh api` for the Dependabot and secret scanning alerts; `gh run list` | As in the first table |
+| `git log`, `git show`, `git grep` and `git diff` between the two tags | As above |
+| Scripts reading the two tags' source and upstream's `Cargo.lock` (outside the repository, not kept) | The counts above |
+
+### Next steps
+
+1. Decide before the update: keep or drop the check of unknown arguments in `execute_checked`; whether `PATH_KEYS` follows the engine's list; keep or turn off `heif`; what `render_preview` does with `traceViews`; which new commands to open (can wait)
+2. Update to v0.25.2: the five revs in `Cargo.toml`, `[patch.crates-io]`, the license notices, `cargo tree`, the tests, the CI, a check from Claude Code, and #4128 in the desktop app
+3. Not decided: process isolation
+
+## 2026-12-06 The working folder moved to ArtServerWork
+
+- At the project owner's decision, the repository moved to `~/MyTasks/RoundShape/ArtServerWork/ArtServer`, with reference clones beside it: `vectorcraft` (storytold/vectorcraft, all history and tags; `main` at `b1123c1808` when cloned) and `craft-libs` (storytold/craft-libs; `main` at `c7008e7c7`). The clone of Phase 0, `~/MyTasks/RoundShape/vectorcraft`, no longer existed. `docs/DEVELOPMENT_PLAN.md` and the entries above keep the paths of their time.
+- Claude Code's local MCP registration belongs to the folder, so the project owner registered `artserver` again in the new folder with the README's command; the URL and the token are the same as before.
+- `target/` holds absolute paths, so the next build starts from scratch.
