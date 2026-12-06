@@ -1850,3 +1850,101 @@ What ArtServer calls in VectorCraft, compared between the two tags:
 - At the project owner's decision, the repository moved to `~/MyTasks/RoundShape/ArtServerWork/ArtServer`, with reference clones beside it: `vectorcraft` (storytold/vectorcraft, all history and tags; `main` at `b1123c1808` when cloned) and `craft-libs` (storytold/craft-libs; `main` at `c7008e7c7`). The clone of Phase 0, `~/MyTasks/RoundShape/vectorcraft`, no longer existed. `docs/DEVELOPMENT_PLAN.md` and the entries above keep the paths of their time.
 - Claude Code's local MCP registration belongs to the folder, so the project owner registered `artserver` again in the new folder with the README's command; the URL and the token are the same as before.
 - `target/` holds absolute paths, so the next build starts from scratch.
+
+## 2026-12-06 Updated to VectorCraft v0.25.2
+
+### Policy
+
+The project owner asked for the update the entry of 2026-12-06 above prepared, and allowed the builds, the tests, clippy, `cargo fmt --check`, `cargo deny check` and `cargo about generate` within it, starting from `cargo clean`. The open questions of that entry were not asked first. The defaults below were taken and reported, for the project owner to overturn:
+
+- The check of unknown arguments in `execute_checked` stays, though the engine now makes it too.
+- `PATH_KEYS` (`src/policy.rs`) stays as it is. The engine's extra keys belong to closed commands.
+- `heif` stays on.
+- `render_preview` still passes only `scale` and `artboard`, so `traceViews` is dropped without a word to the AI.
+- The 305 new commands stay closed, and the allowlist keeps its 626 ids (design policy section 4.7).
+
+### What changed
+
+| Item | Details |
+|---|---|
+| `Cargo.toml` | The five VectorCraft revs to v0.25.2 (`b8e28a9`). The profile copied again from upstream's workspace (v0.25.2 `Cargo.toml:181-193`), with no debug info for dependencies and line tables for ArtServer, so panics and backtraces name file and line. `[patch.crates-io]`: craft-libs `052344f` (was `ca50d63`) for hayro-syntax, hayro-interpret, hayro-jbig2 and krilla, and the new hayro-cmap, hayro-postscript and linesweeper. Also new is VectorCraft's fork of egui (`storytold/egui` `8358d9a`), for ecolor and emath, which craft-libs' craft-theme and craft-behavior use. Upstream's entries for egui and winit, for its desktop app, were not copied |
+| `Cargo.lock` | 405 → 600 packages. Versions already in the lock were kept and only the new crates resolved, as at v0.16.0, so 76 crates.io versions differ from upstream's lock (40 at v0.16.0). The new VectorCraft needs newer unicode-normalization (0.1.26), roxmltree (0.21.2) and rustix (1.1.6), so these moved. wasmi, wasmi_core, wasmi_ir and wasmi_collections 2.0.0, a yanked version, → 2.0.3, as in upstream's lock. The lock has no egui, winit or wgpu, which answers the question of the entry above |
+| `tests/pdf_backend.rs` | `PATCHED` gains hayro-cmap and hayro-postscript, the same list as upstream's `xtask/src/pdf_deps.rs` |
+| `deny.toml` | `allow-git` gains `https://github.com/storytold/egui`. ISC is allowed, for libloading (Linux only; fontique loads fontconfig through it, under craft-libs' craft-font-catalog) |
+| `about.toml` | ISC accepted. `clarify` entries pointing at license files in the repositories: 24 vectorcraft-* crates (the new vectorcraft-apischema and vectorcraft-js among them), 42 craft-libs crates (craft-platform's `LICENSE-MIT`; craft-cdr also its `LICENSE-kaitai.txt`), ecolor, emath and accesskit. Before this, cargo about had put the craft-libs crates under the generic MIT text, with no copyright line |
+| `about.hbs`, `THIRD_PARTY_NOTICES.md` | VectorCraft v0.25.2 with its commit. The craft-libs section (`052344f`) now covers the craft crates as well as the patched ones, with craft-cms's ICC profiles (CC0), craft-i18n's CLDR 48.2.1 / ICU 78.1 data (Unicode-3.0), craft-proof's Moby word list (public domain) and craft-image-codecs' X11 color names. New sections: zune-inflate (no license file in the crate; from its repository), the Indic hyphenation patterns (MIT, Santhosh Thottingal), Fogra's terms for FOGRA51/52, and X.Org's notice for the X11 color names. ArtServer is built without `CRAFT_FONTS_DIR`, so vectorcraft-text embeds none of the craft-fonts faces, and the notices say so |
+| `docs/design-policy.md`, `docs/architecture.md` | The referenced commit, `[patch.crates-io]`, the profile, the new commands (section 4.7), the notices (chapter 9), the revisions |
+
+### Commands run and results
+
+| Command | Result |
+|---|---|
+| `cargo clean`, then `cargo build --locked` | Succeeded in 3m 23s (456 crates compiled), after the three crates above moved |
+| `cargo test --locked` | All 85 passed (58 unit, 25 E2E, 2 for the PDF backend), `every_allowed_command_exists_in_the_engine` among them |
+| `cargo clippy --all-targets --locked` | No warnings |
+| `cargo fmt --check` | The new `PATCHED` on one line was too long. Written as one entry per line, then it passed |
+| `cargo deny check` | licenses (once ISC was allowed), bans and sources ok. advisories failed. Already there before the update (the same check run on the code before it): rmcp 3.5.1's RUSTSEC-2026-0457, -0461 and -0462, and chrono's RUSTSEC-2026-0543 (unmaintained). New: zbus_names, zvariant and zvariant_derive (RUSTSEC-2026-0371, -0370, -0372; unmaintained). A warning that pin-project-lite's version is yanked: it was there before, and upstream's lock has the same version |
+| `cargo about generate about.hbs -o THIRD_PARTY_NOTICES.md` | Succeeded |
+
+### Checked with the running server
+
+The project owner restarted ArtServer from the new build. It was driven by MCP over HTTP by hand, with a script outside the repository that doesn't print the token. `/healthz` answered. `tools/list` gave 25 tools, with `anchors` on `draw_shape` and `traceViews` on `render_preview`. A session, a document, a rectangle, text, exports to `.vectorcraft`, `.ai` and SVG, and closing the session all went through without errors.
+
+#4128: text with `font` "Hiragino Sans" and no font style stored the font style "W4", one the family has (v0.16.0 stored "Regular"). The `.ai` embeds HiraginoSans-W4. The patch of 2026-10-25 had given W3, a variation the project owner accepts (that entry). The project owner opened `~/Desktop/artserver-output/issue-4128-check.vectorcraft` in the desktop app: no Missing Fonts notice, and the Character panel's font style showed W4. #4128 is fixed in ArtServer.
+
+### Not checked
+
+- From Claude Code: the Claude Code of this work wasn't started in the ArtServer folder, so `artserver` wasn't connected
+- The Windows build (by hand)
+- Whether upstream's security fixes change the memory use that the stress tests of 2026-10-21 found
+- objc2 (new, macOS only): the license in its repository says its crates are derived from Apple's SDKs and that it is unclear whether distributing such derived works is allowed. The crates carry ordinary SPDX ids (MIT, or Zlib OR Apache-2.0 OR MIT). Noted, nothing done
+
+## 2026-12-06 cargo deny: unmaintained notices ignored with reasons
+
+The project owner decided to list the four unmaintained notices in `deny.toml`'s `[advisories] ignore`, each with its reason:
+
+- chrono (RUSTSEC-2026-0543): through craft-libs' craft-i18n, with no maintained version to move to
+- zbus_names, zvariant and zvariant_derive (RUSTSEC-2026-0371, -0370, -0372): merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus-secret-service-keyring-store → secret-service → zbus 5)
+
+None is a vulnerability, and ArtServer can't remove them. rmcp's vulnerabilities were not ignored, and `cargo deny check` then failed only on those three. The CI doesn't run `cargo deny`.
+
+The update (`ebefa15`) and this (`fa41338`) were pushed together. The Linux CI of `fa41338` (run 47650887818, `cargo check`) succeeded in 7m 27s.
+
+## 2026-12-06 rmcp 3.9
+
+### Policy
+
+The project owner asked for rmcp to move to the 3.9 series, apart from the update, and allowed the same commands within it, without `cargo clean`. Only ArtServer uses rmcp; VectorCraft doesn't. rmcp's release notes for 3.6.0 to 3.9.0 (GitHub releases of modelcontextprotocol/rust-sdk) were read first. What touches ArtServer: from 3.6, a POST other than `initialize` without a session gets 400, and rmcp and rmcp-macros ship a LICENSE; in 3.9, HTTP media types and Accept quality values are matched explicitly, and a tool's outputSchema is generated another way. The fixes: RUSTSEC-2026-0461 in 3.6, -0457 in 3.7, -0462 in 3.9.
+
+### What changed
+
+| Item | Details |
+|---|---|
+| `Cargo.toml` | rmcp `~3.5` → `~3.9`, in the dependencies and the dev-dependencies |
+| `Cargo.lock` | rmcp and rmcp-macros 3.5.1 → 3.9.0. `cargo update -p rmcp -p rmcp-macros` took rmcp-macros to 3.12.1, and it was set back to 3.9.0 to match rmcp. No other version moved. rmcp now lists libc and sha2 0.11.3. errno, quinn-udp, rustix, rustls-platform-verifier, tempfile and winapi-util now point at windows-sys 0.61.2 instead of 0.52.0 (Windows only). All of these were already in the lock |
+| `about.toml`, `THIRD_PARTY_NOTICES.md` | rmcp's new LICENSE says the MCP project is moving from MIT to Apache-2.0, and that contributions whose authors haven't agreed to relicense stay under MIT. The file holds that note and the Apache-2.0 text, the MIT text with "Copyright (c) 2024-2025 Model Context Protocol a Series of LF Projects, LLC.", and a pointer to CC-BY-4.0 for documentation, which isn't in the binary. cargo about had listed rmcp under the generic Apache-2.0 text (3.5.1 shipped no license file). `clarify` entries for rmcp and rmcp-macros (`Apache-2.0 AND MIT`) cut out the two parts with `start` and `end`, so the notices carry both. The checksum is that of the part cut out, the end string included |
+| `docs/design-policy.md`, `docs/architecture.md` | The 3.9 series (section 4.4, 13.2 #1). In chapter 9, how `cargo deny`'s advisories are handled, and rmcp's MIT notice. The revisions |
+
+### Commands run and results
+
+| Command | Result |
+|---|---|
+| `cargo update -p rmcp -p rmcp-macros`, then `cargo update -p rmcp-macros --precise 3.9.0` | As above |
+| `cargo build --locked` | Succeeded in 2m 01s, no warnings |
+| `cargo test --locked` | All 85 passed. The E2E tests of what design policy section 4.4 leaves to rmcp still pass: 403 for a Host or Origin that isn't allowed, 413 for a body over the limit, the clients of 2025-06-18 and 2025-11-25, and the headers and `_meta` of 2026-07-28 |
+| `cargo clippy --all-targets --locked` | No warnings |
+| `cargo fmt --check` | No changes |
+| `cargo deny check` | advisories, bans, licenses and sources ok, with only the warning on pin-project-lite |
+| `cargo about generate about.hbs -o THIRD_PARTY_NOTICES.md` | Succeeded |
+
+Committed as `eaee003` and pushed. The Linux CI (run 47652267040) succeeded. The ArtServer still running is the build before this change.
+
+rmcp 3.10 to 3.12.1 are out too. They were not read, and the project owner asked for the 3.9 series.
+
+### Next steps
+
+1. The project owner restarts ArtServer from the new build, and checks it from a Claude Code started in the ArtServer folder
+2. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+3. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+4. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation
+5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) can be deleted on the project owner's word
