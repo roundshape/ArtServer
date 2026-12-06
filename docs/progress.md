@@ -1987,13 +1987,14 @@ No tool returned an error. Claude Code's MCP client worked with rmcp 3.9.
 
 ## 2026-12-06 Why `list_fonts` finds nothing for "ヒラギノ"
 
-The project owner asked why, after the check above. Read in ArtServer's code and in VectorCraft v0.25.2 (`b8e28a9`), then tried on the running server. Nothing was changed.
+The project owner asked why, after the check above. Read in ArtServer's code and in VectorCraft v0.25.2 (`b8e28a9`), then tried on the running server. Nothing was changed. When the project owner asked how sure the cause was, where the names are read from the fonts was also read, in VectorCraft and in craft-libs `052344f` (the commit `Cargo.lock` builds craft-font-catalog from).
 
 ### Cause
 
 `list_fonts`' `query` looks only at English family names, so a query in Japanese never matches. It is how ArtServer filters, not a bug in VectorCraft.
 
 - `list_fonts` takes its families from `text.fontList` (`src/tools.rs:548`). VectorCraft documents that list as English names only (`crates/engine/src/cmd/fonts.rs:52`: "each the family's English (canonical) name … Show Font Names in English only changes the UI menu labels, not this list"). `font_list` returns `menu_family_list()` (`fonts.rs:1248`)
+- The code agrees with that description. `FontDb::family_list` (`crates/text/src/fontdb/db.rs:165-181`), which `menu_family_list` is built from, takes each loaded face's `family` and the families of craft-libs' font catalog, which lists each face's `family` (craft-libs `crates/font-catalog/src/catalog.rs:183-188`). Both are read from a font's name table with `english_or_first()`, the English record if there is one, else the first (VectorCraft `crates/text/src/fontdb/names.rs:92`, called at `crates/text/src/fontdb/traits.rs:476`; craft-libs `crates/font-catalog/src/scan.rs:205`, called at `scan.rs:259`). A font's names in other languages are kept apart (craft-libs' `localized_families`, `scan.rs:271-276`), and the same name records, normalized, become the catalog's aliases for name lookup (`scan.rs:277`, `catalog.rs:190-198`). They are not in the list
 - ArtServer keeps the families whose lowercased name contains the lowercased `query` (`src/tools.rs:562-563`). It has done so since `cfd7855` (2026-10-18). Neither the README nor the tool's description says the names are English
 
 ### What VectorCraft knows of Japanese names
