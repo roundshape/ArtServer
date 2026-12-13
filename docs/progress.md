@@ -2180,3 +2180,51 @@ Store the English name whatever name the font is given by, rather than ask peopl
 3. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; how to fix the stored Japanese name (report to VectorCraft, a replaced crate in ArtServer, or both)
 4. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line
 5. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` while the Japanese name isn't fixed
+
+## 2026-12-13 Upstream VectorCraft: v0.25.3 and `main`
+
+The project owner asked what to do now that upstream `main` has moved far ahead. Read in the local VectorCraft clone after `git fetch`, which moved only its remote-tracking branches (its own `main` stays at `b1123c1`). Nothing was changed in ArtServer.
+
+| | Commit | Date | Commits after v0.25.2 (`b8e28a9`) |
+|---|---|---|---|
+| v0.25.3, the latest release | `c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d` | 2026-12-07 | 4,063 |
+| `main` | `2d0d8b0` | 2026-12-12 | 6,694 |
+
+v0.25.3 is on the `release` branch, where `main` is merged in, and is not an ancestor of `main`.
+
+What matters for ArtServer:
+
+- `main` raised `rust-version` from 1.95 to 1.100 and added `rust-toolchain.toml` (channel 1.100.0). The local rustc is 1.99.1, so ArtServer can't build against `main` as it is. v0.25.3 keeps 1.95.
+- `[patch.crates-io]`: craft-libs `052344f` → `22334cf` and VectorCraft's egui `8358d9a` → `6efc317` in v0.25.3 (`2fc8cf1` and `131f0f9` in `main`). Moving the pin means copying these; `tests/pdf_backend.rs` checks the craft-libs one.
+- The signatures of what ArtServer uses (`call_tool`, `tool_definitions`, `Backend`, `ToolResult`, `Session`, `find_command`, `steps::resolve`, `AutomationRoots`, `CancelToken`, `EngineError`, `set_user_font_dirs`, `set_default_threads`, `sniff`) are the same in v0.25.3 and `main`. In `main`, vectorcraft-mcp's `Backend` gains `ui()`, with a default. Changes in the tools' arguments and behavior don't show this way; the tests check them.
+
+Claude suggested moving to v0.25.3, as design policy chapter 8 follows releases, and not to `main`. Not done yet.
+
+## 2026-12-13 A font given by its Japanese name: reported upstream as #11953
+
+### Before reporting
+
+- No issue or PR on it existed. The project owner's (`roundshape`) are #2873, #4128, #5287, #7417, #8309 and #8310, none on this; a search of the others found none either. Related: #209 (find fonts by any of their names) and #5089 (font menus list fonts' own names).
+- `main` (`2d0d8b0`) still stores the name as given, and its `.ai` writer still compares families exactly. The report's line numbers are from `main`: `new_type_style` (`crates/engine/src/cmd/create.rs:1223`), `set_style` (`typecmd.rs:1023` and `:1113`), `CharChange::apply_font` (`textedit.rs:970`), `font_name` (`crates/eps/src/ai_editing/writer/texts.rs:624`; the comparison at `:630`, the fallback to `family-style` at `:649`), `font_kept` (`:688`) and the warning (`crates/eps/src/ai_editing/writer.rs:1695`).
+- `FontDb::canonical` (`crates/text/src/fontdb/lookup.rs:102`) is called in `crates/engine/src` only by `text.similarFonts` (`fonts.rs:1286`) and the font sheet (`addons/typetools/font_sheet.rs`), not by the commands that take a font.
+- `text.fontList`'s description calls its names "each the family's English (canonical) name for `text.setStyle` and documents", which a Japanese name stored as given goes against.
+
+### Illustrator
+
+The project owner opened `font-name-en.ai` (2026-12-06) in Illustrator 2027: no warning or dialog. On 2026-12-06 this had only been taken from the dialog not being reported. Then `font-name-ja.ai` opened with Missing Fonts (環境にないフォント) as before: one font, 「ﾒ0ｮ0ﾎ0ﾒ俺0 ProN-W3」, 「デフォルトのフォントで置換します。」. Its screenshot is `~/Desktop/artserver-output/font-name-ja-missing-fonts.png`.
+
+### Reported
+
+storytold/vectorcraft#11953, posted by the project owner (2026-12-13 17:07) from Claude's draft: the summary; the steps and results of 2026-12-06 (v0.25.2); the cause, read at `main` `2d0d8b0`; the expected behavior, that the commands that take a font store the family's own name as `FontDb::canonical` gives it, and that comparing canonical names in `font_name` and `font_kept` as well would cover documents that already store another name (not tried); what wasn't checked (character styles, importers, why Illustrator garbles the name); and the related #4128, #209 and #5089. The screenshot was added to the issue afterwards. No labels or comments yet.
+
+ArtServer changes nothing for now. Whether to replace a crate until upstream fixes it is not decided.
+
+### Next steps
+
+1. Update to VectorCraft v0.25.3 (`c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d`), not `main`: the pin, `[patch.crates-io]` (craft-libs `22334cf`, egui `6efc317`), `Cargo.lock`, the tests, `cargo deny check`, the notices and the docs
+2. Follow #11953; when a release has the fix, update and check that a font given by its Japanese name is stored by its English name and that the `.ai` opens in Illustrator without Missing Fonts
+3. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+4. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+5. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to replace a crate in ArtServer until #11953 is fixed
+6. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
+7. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` and `font-name-ja-missing-fonts.png` while #11953 isn't fixed
