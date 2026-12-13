@@ -2228,3 +2228,74 @@ ArtServer changes nothing for now. Whether to replace a crate until upstream fix
 5. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to replace a crate in ArtServer until #11953 is fixed
 6. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
 7. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` and `font-name-ja-missing-fonts.png` while #11953 isn't fixed
+
+## 2026-12-13 Updated to VectorCraft v0.25.3
+
+### Policy
+
+The project owner asked for the update of the entry above and allowed the builds, the tests, clippy, `cargo fmt --check`, `cargo deny check` and `cargo about generate` within it (with `cargo fetch` and `cargo tree`), without `cargo clean`. Reading v0.25.2 against v0.25.3 first (in the local clones, `b8e28a9..c390b24` and craft-libs `052344f..22334cf`) found the license question below, which the project owner decided before the notices were written. The defaults of 2026-12-06 stay: the 35 new commands stay closed, and the allowlist keeps its 626 ids.
+
+### Licenses: MPL-2.0 accepted for two crates
+
+v0.25.3 brings in crates that `deny.toml` refused:
+
+| Crate | License | Through |
+|---|---|---|
+| acadrust 0.6.9 (the DWG reader and writer; storytold's fork, git) | MPL-2.0 | vectorcraft-engine → vectorcraft-cad → craft-dwg |
+| option-ext 0.2.0 | MPL-2.0 | craft (the features vectorcraft-mcp turns on) → craft-control → craft-ai-agents → dirs → dirs-sys |
+| notify 9.0.0 (the file watcher) | CC0-1.0 | craft → craft-automation → craft-platform |
+| webpki-roots 1.0.12 (Mozilla's root certificates) | CDLA-Permissive-2.0 | vectorcraft-engine → craft-font-store → ureq |
+
+None is optional upstream, and all are in upstream `main` too (`2d0d8b0`; craft-libs `main`). Leaving them out would mean replacing craft-dwg and craft-ai-agents with stubs, in two places, after every update. The rule "no MPL" had been written on 2026-10-17 as what static analysis found (design policy chapter 9), and `deny.toml` made it a rule on 2026-10-18; no reason for it was recorded. Claude explained MPL-2.0 (a copyleft per file: used unmodified, ArtServer stays MIT; a binary distribution carries the license text and says where the source is) and what accepting costs. The project owner accepted MPL-2.0, and Claude allowed the four licenses for those crates only (`exceptions` in `deny.toml`), so a new crate under one of them still fails the check. Claude said that its explanation was not legal advice.
+
+### What came in, and what ArtServer runs of it
+
+- Packages: 600 → 649 in `Cargo.lock`, 593 names in the normal build (`cargo tree -e normal --target all`). No egui, winit or wgpu.
+- DWG: craft-dwg converts only in a worker process set up with `use_own_worker`, or in process after `allow_in_process` (tests); without either it refuses (`crates/cad/src/dwg.rs`, craft-libs `crates/dwg/README.md`). ArtServer calls neither, and uploads don't take DWG. `export` gained `dwg` and `pict` upstream; `export_document` keeps its five formats.
+- Network: craft-font-store (ureq with rustls, ring and webpki-roots) installs language packs (`proof.installPack`). It works only after `packs::use_font_store`, which only upstream's desktop app calls (`apps/vectorcraft/src/prefs_dir.rs`), and downloads only while the person allowed downloads in an app. ArtServer doesn't call it, and `proof.*Pack` are closed.
+- The launcher's agents: vectorcraft-mcp now turns on craft's `automation-agents` and `control-agents`, and has `agents.rs` (a TCP client for the open window, through the launcher's connection file). It is reached only through upstream's `LiveBackend`. ArtServer's `GuardedBackend` answers only `engine.execute`, `engine.commands`, `document.inspect`, `document.node` and `ui.render`, and its `has_ui` is false, which the new default `Backend::ui()` returns. The new tool `agent_folders` (craft's `FOLDERS_TOOL`) isn't on ArtServer's list of 16.
+- The 16 tools ArtServer publishes: no argument changed. The descriptions of `command_list` (a UI-only id "needs the open window" instead of `--connect`) and `text_wrap` (a type object in `ids` below another is the text to wrap; a `warning` when no area type lies below) changed.
+- New commands: 35 ids by the `cmd!` declarations (1,081 → 1,116 by this count, which misses the style macros; none removed), listed in design policy section 4.7. Among them `conceptVector.*` (5, including `providers` and `generate`) and `cut.*` (cutting machines); all closed.
+- `rust-version` stays 1.95. The signatures ArtServer calls are the same (the entry above).
+
+### What changed
+
+| Item | Details |
+|---|---|
+| `Cargo.toml` | The five VectorCraft revs to v0.25.3 (`c390b24`). The profile, unchanged upstream, now at v0.25.3 `Cargo.toml:194-206`. `[patch.crates-io]`: craft-libs `22334cf` (was `052344f`) and storytold/egui `6efc317` (was `8358d9a`); new is craft-libs' `skrifa` (0.44 with a fix to the automatic hinter), because glifo and usvg in ArtServer's build use skrifa 0.44. Upstream's new entries for egui (`epaint` and others) and winit are for its desktop app |
+| `Cargo.lock` | Resolved by `cargo fetch` from the lock of v0.25.2: versions already there were kept, only the new crates resolved, and none removed. 50 crates.io names now have a version upstream's lock doesn't (76 at v0.25.2). rustls-webpki 0.103.15 → 0.103.16, as in upstream's lock: it came into the normal build with ureq, and 0.103.15 has RUSTSEC-2026-0382 |
+| `tests/pdf_backend.rs` | Unchanged: upstream's `xtask/src/pdf_deps.rs` lists the same crates |
+| `deny.toml` | `exceptions` for acadrust and option-ext (MPL-2.0), notify (CC0-1.0) and webpki-roots (CDLA-Permissive-2.0), each with where it comes from; the comment on the allowed licenses says so. `allow-git` gains `https://github.com/storytold/acadrust.git` and `https://github.com/storytold/craft-ai-integrations` (craft-ai-agents, MIT OR Apache-2.0) |
+| `about.toml` | The same four licenses accepted for those crates only. `clarify` entries for vectorcraft-cut, the new craft-libs crates (craft-dwg, craft-flags, craft-font-store, craft-geom, craft-pathops, craft-pbr, craft-raster3d, craft-texture) and craft-ai-agents (its repository's `LICENSE-MIT`); craft-psd, no longer built, removed. The license files of VectorCraft and craft-libs have the same checksums |
+| `about.hbs`, `THIRD_PARTY_NOTICES.md` | VectorCraft v0.25.3 and craft-libs `22334cf` with their commits; `skrifa` among craft-libs' patched crates, with its copyright; craft-ai-integrations with its commit; FOGRA51/52, which `craft-cms` now compiles in too. New section "MPL-2.0 components": where the source of acadrust (storytold's fork at `468b9d8`) and option-ext is, and the MIT notice of ACadSharp from acadrust's `THIRD_PARTY_NOTICES.md`. The opening no longer says there is no MPL. The generated part has MPL-2.0 (2), CC0-1.0 and CDLA-Permissive-2.0, and ring, rustls-webpki and untrusted under ISC |
+| `docs/design-policy.md`, `docs/architecture.md` | The referenced commit, `skrifa` (chapter 8), the license policy and its exceptions (chapter 9, section 13.2 #4), the new commands (section 4.7), the revisions |
+
+### Commands run and results
+
+| Command | Result |
+|---|---|
+| `cargo fetch` | 600 → 649 packages (1m 48s) |
+| `cargo deny check licenses sources bans`, before `deny.toml` changed | acadrust, option-ext (MPL-2.0), notify (CC0-1.0), webpki-roots (CDLA-Permissive-2.0) rejected; storytold/acadrust and storytold/craft-ai-integrations not allowed as sources. After: ok |
+| `cargo build --locked` | Succeeded in 2m 55s, no warnings. After rustls-webpki moved, 1m 24s |
+| `cargo test --locked` | All 87 passed (60 unit, 25 E2E, 2 for the PDF backend), `every_allowed_command_exists_in_the_engine` among them; again after rustls-webpki moved |
+| `cargo clippy --all-targets --locked` | No warnings |
+| `cargo fmt --check` | No changes |
+| `cargo deny check` | bans, licenses and sources ok. advisories failed on serde_json 1.0.151: RUSTSEC-2026-0649 and -0650 (fixed in 1.0.157) and -0659 (fixed in 1.0.156), published after 2026-12-06; serde_json is the same version as before the update, and upstream's v0.25.3 lock has 1.0.154, its `main` 1.0.157. Warnings that serde, serde_core and serde_derive 1.0.229 and pin-project-lite 0.2.17 are yanked (upstream's lock has the same versions) |
+| `cargo about generate about.hbs -o THIRD_PARTY_NOTICES.md` | Succeeded |
+
+### Not checked
+
+- The running server: the ArtServer running is the build before this update, and Claude didn't start the new one
+- From Claude Code, the Windows build (by hand), and the Linux CI (not pushed)
+- serde_json's advisories against ArtServer's own use (rmcp and ArtServer parse JSON from the clients); not fixed here, as it isn't part of the update
+
+### Next steps
+
+1. Decide whether to move serde_json to 1.0.157 (`cargo update -p serde_json`), apart from the update
+2. The project owner restarts ArtServer from the new build and checks it (a session, a document, text, the exports); the CI after the push
+3. Follow #11953; when a release has the fix, update and check that a font given by its Japanese name is stored by its English name and that the `.ai` opens in Illustrator without Missing Fonts
+4. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+5. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+6. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to replace a crate in ArtServer until #11953 is fixed
+7. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
+8. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` and `font-name-ja-missing-fonts.png` while #11953 isn't fixed

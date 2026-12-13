@@ -4,7 +4,7 @@
 - Status: **Option A-2 adopted (approved by the project owner on 2026-10-17)**. This document is the investigation record as of Phase 0. From here on, `docs/design-policy.md` is authoritative for the design policy (session handling and other points changed to follow the latest MCP specification). The findings are kept as they were; what was verified or decided later is added after "→" with its date (updated 2026-10-19).
 - Subject: VectorCraft `~/MyTasks/RoundShape/vectorcraft`
   - origin: https://github.com/storytold/vectorcraft.git
-  - commit: `fdac986bb49b3e3a9ddd3cda4e88661a6f0aa50c` (2026-10-17, v0.12.0 + 335 commits). The `path:line` references below are to this commit → ArtServer references v0.13.1 (`904f0fe`) since 2026-10-18, v0.14.0 (`ad05669`) and then v0.16.0 (`1019075`) since 2026-10-25, and v0.25.2 (`b8e28a9`) since 2026-12-06 (design policy chapter 8)
+  - commit: `fdac986bb49b3e3a9ddd3cda4e88661a6f0aa50c` (2026-10-17, v0.12.0 + 335 commits). The `path:line` references below are to this commit → ArtServer references v0.13.1 (`904f0fe`) since 2026-10-18, v0.14.0 (`ad05669`) and then v0.16.0 (`1019075`) since 2026-10-25, v0.25.2 (`b8e28a9`) since 2026-12-06, and v0.25.3 (`c390b24`) since 2026-12-13 (design policy chapter 8)
 - Method: static reading of the source only. No build or test was run (Rust is not installed on the development machine, as noted below).
 - Reliability order: code → comments → function names. Each `path:line` below is a location in the VectorCraft repository.
 
@@ -144,7 +144,7 @@ document.export   {format: "svg"|"pdf"|"png", ...}    → {dataBase64, ...}     
 ### 2.9 License and brand
 
 - VectorCraft itself and craft-libs are **MIT OR Apache-2.0**.
-- Among the dependencies that go into ArtServer, there is **no GPL / LGPL / MPL / proprietary** code (static analysis of Cargo.lock; not yet confirmed with `cargo deny`). → Confirmed with `cargo deny` on 2026-10-18; `THIRD_PARTY_NOTICES.md` is generated with `cargo about` (design policy section 13.2 #4).
+- Among the dependencies that go into ArtServer, there is **no GPL / LGPL / MPL / proprietary** code (static analysis of Cargo.lock; not yet confirmed with `cargo deny`). → Confirmed with `cargo deny` on 2026-10-18; `THIRD_PARTY_NOTICES.md` is generated with `cargo about` (design policy section 13.2 #4). → Since VectorCraft v0.25.3 (2026-12-13), two MPL-2.0 crates (acadrust, option-ext), accepted by the project owner for those crates only (design policy chapter 9).
 - Notices required for distribution:
   - VectorCraft's MIT notice (`Copyright (c) 2026 ArtCraft Team and the VectorCraft contributors`)
   - MIT notices for craft-libs and the Hayro Authors (`licenses/pdf-backend/*`)
@@ -272,11 +272,11 @@ The MVP assumes "trusted users and local use", and **states these clearly as kno
 | 1 | Rust is not installed on the development machine (1.95 or later is required) | Ask the project owner whether it can be installed with rustup → **Installed (2026-10-17)**: Homebrew's `rust` (1.99.1), not rustup (design policy section 13.1 #2) |
 | 2 | How to implement the MCP protocol layer (use the official Rust SDK `rmcp` etc., or implement it ourselves) | Decide when implementation starts, after checking each candidate's latest version and its Streamable HTTP support → **Decided: rmcp 3.5 series** (the 3.9 series since 2026-12-06) (design policy section 13.2 #1) |
 | 3 | Whether the build passes without `[patch.crates-io]` | No real impact, since the plan is to copy the patch. Check at build time → **Not tried**: the patch is copied, and `Cargo.lock` uses the craft-libs versions (progress log 2026-10-17) |
-| 4 | Confirming third-party licenses | Confirm by running `cargo deny` / `cargo about` on the ArtServer side → **Done (2026-10-18)**: no GPL / LGPL / MPL (design policy section 13.2 #4) |
+| 4 | Confirming third-party licenses | Confirm by running `cargo deny` / `cargo about` on the ArtServer side → **Done (2026-10-18)**: no GPL / LGPL / MPL (design policy section 13.2 #4). Since v0.25.3 (2026-12-13), MPL-2.0 for two named crates (design policy chapter 9) |
 | 5 | Policy for CJK fonts such as Japanese (install on the server / embed with `CRAFT_FONTS_DIR` / add at runtime) | Decide in Phase 2. High priority for print use → **Not done for now (2026-10-19)**: the fonts installed in the OS and `--font-dirs` serve; embedding fonts in the build is not done (design policy section 13.2 #5) |
 | 6 | Handling of "VectorCraft" written into output files (PDF Producer, etc.) | Consider whether to accept it as a statement of origin, or whether it can be overwritten from outside the engine → **Decided (2026-10-19): left as is** (design policy section 13.2 #6) |
 | 7 | Checking the name "ArtServer" for trademark conflicts | Check before release (development plan §7) → **Done (2026-10-19)**: no conflict found in the US and Japan (design policy section 13.2 #7) |
-| 8 | Upstream updates very often, and there is no promise of API stability | Pin the rev and update in a planned way → **Followed**: pinned to a commit, updated to v0.13.1 (`904f0fe`) on 2026-10-18 and to v0.14.0 (`ad05669`) and v0.16.0 (`1019075`) on 2026-10-25, and to v0.25.2 (`b8e28a9`) on 2026-12-06 (design policy chapter 8) |
+| 8 | Upstream updates very often, and there is no promise of API stability | Pin the rev and update in a planned way → **Followed**: pinned to a commit, updated to v0.13.1 (`904f0fe`) on 2026-10-18 and to v0.14.0 (`ad05669`) and v0.16.0 (`1019075`) on 2026-10-25, to v0.25.2 (`b8e28a9`) on 2026-12-06, and to v0.25.3 (`c390b24`) on 2026-12-13 (design policy chapter 8) |
 | 9 | Whether `Renderer` / ArtServer's session type is Send | Check with the compiler at build time → **Verified** (the build passed; design policy section 13.2 #3) |
 
 ---

@@ -8,17 +8,18 @@ which keep their own licenses. ArtServer does not relicense any of them.
 This file has two parts:
 
 1. Material compiled into ArtServer that Cargo's package metadata does not describe: the VectorCraft
-   and craft-libs attributions, the bundled fonts and data, the PDF resources, the IJG notice and the
-   notices of crates that ship no license file.
+   and craft-libs attributions, the bundled fonts and data, the PDF resources, the IJG notice, the
+   source of the MPL-2.0 components and the notices of crates that ship no license file.
 2. [The license texts of every Rust crate compiled into ArtServer](#rust-crates), generated from
    `Cargo.lock` by cargo about.
 
-No component is licensed under the GPL, LGPL, MPL or a proprietary license (`cargo deny check licenses`
-with `deny.toml`).
+No component is licensed under the GPL, LGPL or a proprietary license (`cargo deny check licenses`
+with `deny.toml`). Two crates are under the Mozilla Public License 2.0, used unmodified; the
+[MPL-2.0 components](#mpl-20-components) section says where their source is.
 
 ## VectorCraft
 
-- Source: https://github.com/storytold/vectorcraft (v0.25.2, commit `b8e28a9f71e78638233896dab6fd709b423c83e5`)
+- Source: https://github.com/storytold/vectorcraft (v0.25.3, commit `c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d`)
 - Crates used: `vectorcraft-engine`, `vectorcraft-render`, `vectorcraft-text`, `vectorcraft-mcp`, `vectorcraft-format` and the internal crates they depend on
 - License: MIT OR Apache-2.0
 - Copyright (c) 2026 ArtCraft Team and the VectorCraft contributors
@@ -37,12 +38,17 @@ VectorCraft compiles in the data below (VectorCraft `ASSETS.md`). Their notices 
 
 ## craft-libs
 
-- Source: https://github.com/storytold/craft-libs (rev `052344f6f86bbcbf44d97259a5720bf7049b2637`)
+- Source: https://github.com/storytold/craft-libs (rev `22334cf00f062aa4a34d8a4a26257e4397f46cb7`)
 - Components: `craft` and the `craft-*` crates it and VectorCraft use (the [Rust crates](#rust-crates)
   section lists them), and the patched `krilla`, `hayro-syntax`, `hayro-interpret`, `hayro-jbig2`,
-  `hayro-cmap`, `hayro-postscript` and `linesweeper`
+  `hayro-cmap`, `hayro-postscript`, `linesweeper` and `skrifa`
 - License: MIT OR Apache-2.0
-- Copyright (c) 2026 ArtCraft Team and the craft-libs contributors; Copyright (c) The Hayro Authors
+- Copyright (c) 2026 ArtCraft Team and the craft-libs contributors; Copyright (c) The Hayro Authors;
+  Copyright (c) 2019 Fontations Developers (`skrifa`)
+
+craft-libs' `craft-control` uses `craft-ai-agents` from https://github.com/storytold/craft-ai-integrations
+(rev `d94a3593adcff504eaaad9e5aee4c84fd2f07a72`, MIT OR Apache-2.0, Copyright (c) 2026 ArtCraft Team
+and the craft-ai-integrations contributors).
 
 The PDF reader compiles in the resources below. Their license texts follow in this file.
 
@@ -58,6 +64,8 @@ Other craft-libs crates compile in the data below (craft-libs `ATTRIBUTION.md`).
 - **ICC profiles in `craft-cms`** — `photocraft-coated-cmyk.icc` (PhotoCraft contributors) and
   `craft-coated-fogra39.icc` (craft-libs contributors, computed from Fogra's FOGRA39
   characterization data) are dedicated to the public domain under CC0-1.0.
+- **Fogra characterization data FOGRA51 and FOGRA52 in `craft-cms`** — source: Fogra, unmodified,
+  under Fogra's terms (below).
 - **Unicode CLDR and ICU data in `craft-i18n`** — collation, number and date data from CLDR 48.2.1
   and ICU 78.1, Copyright © Unicode, Inc., under the Unicode License v3 (its text is in the
   [Rust crates](#rust-crates) section).
@@ -319,8 +327,9 @@ OTHER DEALINGS IN THE SOFTWARE.
 ## Fogra characterization data
 
 `FOGRA51.txt` and `FOGRA52.txt` (Fogra Forschungsgesellschaft Druck e.V., www.fogra.org) are compiled in
-unmodified. VectorCraft computes its Coated CMYK (FOGRA51) and Uncoated CMYK (FOGRA52) working spaces
-from them. `craft-coated-fogra39.icc` in craft-libs is computed from Fogra's FOGRA39 data. Fogra's terms
+unmodified, in `vectorcraft-color` and in `craft-cms`. VectorCraft computes its Coated CMYK (FOGRA51) and
+Uncoated CMYK (FOGRA52) working spaces from them. `craft-coated-fogra39.icc` in craft-libs is computed
+from Fogra's FOGRA39 data. Fogra's terms
 (https://fogra.org/en/downloads/work-tools/characterisation-data):
 
 > Free use and redistribution of the Fogra characterisation data is permitted, including
@@ -379,6 +388,45 @@ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
+```
+
+## MPL-2.0 components
+
+These crates are under the Mozilla Public License 2.0 and are compiled into ArtServer unmodified. Their
+Source Code Form is available at the addresses below. The MPL-2.0 text is in the
+[Rust crates](#rust-crates) section.
+
+- **acadrust 0.6.9** (the DWG reader and writer, through craft-libs' `craft-dwg`) — built from the
+  storytold fork, https://github.com/storytold/acadrust at commit
+  `468b9d8e317755209020d5d3f2f1c8a76210c47f` (upstream https://github.com/hakanaktt/acadrust).
+- **option-ext 0.2.0** (through `dirs`) — https://crates.io/crates/option-ext/0.2.0, repository
+  https://github.com/soc/option-ext.
+
+acadrust's own third-party notice (its `THIRD_PARTY_NOTICES.md`): its DWG reader and writer include code
+ported and adapted from ACadSharp.
+
+```text
+Copyright (c) 2021 Albert Domenech
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ## Rust crates

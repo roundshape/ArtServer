@@ -22,7 +22,8 @@ ignore = [
 ]
 
 [licenses]
-# GPL / LGPL / MPL / proprietary licenses are not allowed
+# GPL / LGPL / proprietary licenses are not allowed. MPL-2.0, CC0-1.0 and CDLA-Permissive-2.0 are allowed only for the
+# crates in `exceptions`, so a new crate under one of them is still caught (docs/design-policy.md chapter 9)
 allow = [
     "MIT",
     "Apache-2.0",
@@ -38,6 +39,15 @@ confidence-threshold = 0.8
 exceptions = [
     # (MIT OR Apache-2.0) AND IJG. The IJG wording goes into THIRD_PARTY_NOTICES
     { crate = "jpeg-encoder", allow = ["IJG"] },
+    # MPL-2.0, used unmodified (since VectorCraft v0.25.3). The license text and where the source is go into
+    # THIRD_PARTY_NOTICES. acadrust: the DWG converter, through vectorcraft-cad → craft-dwg. option-ext: through
+    # craft-control → craft-ai-agents → dirs → dirs-sys
+    { crate = "acadrust", allow = ["MPL-2.0"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+    # The file watcher, through craft-automation → craft-platform (since VectorCraft v0.25.3)
+    { crate = "notify", allow = ["CC0-1.0"] },
+    # Mozilla's root certificates, through craft-font-store → ureq (since VectorCraft v0.25.3)
+    { crate = "webpki-roots", allow = ["CDLA-Permissive-2.0"] },
 ]
 
 [bans]
@@ -49,9 +59,13 @@ wildcards = "allow"
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# The VectorCraft engine, craft-libs, and VectorCraft's fork of egui ([patch.crates-io] in Cargo.toml)
+# The VectorCraft engine, craft-libs, and VectorCraft's fork of egui ([patch.crates-io] in Cargo.toml).
+# craft-libs' own git dependencies: the storytold fork of acadrust (craft-dwg) and craft-ai-integrations
+# (craft-ai-agents, under craft-control)
 allow-git = [
     "https://github.com/storytold/vectorcraft",
     "https://github.com/storytold/craft-libs",
     "https://github.com/storytold/egui",
+    "https://github.com/storytold/acadrust.git",
+    "https://github.com/storytold/craft-ai-integrations",
 ]
