@@ -2299,3 +2299,29 @@ None is optional upstream, and all are in upstream `main` too (`2d0d8b0`; craft-
 6. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to replace a crate in ArtServer until #11953 is fixed
 7. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
 8. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` and `font-name-ja-missing-fonts.png` while #11953 isn't fixed
+
+## 2026-12-13 serde_json 1.0.157
+
+The update (`08ecdaf`) was pushed, and its Linux CI (run 49089260179, `cargo check`) succeeded in about 5 minutes.
+
+The project owner asked for serde_json to move to 1.0.157, for the three advisories the entry above left: RUSTSEC-2026-0649 (deserializing `RawValue` from a map skips the JSON check), -0650 (parsing a `Value` from untrusted input can get past the nesting limit of 128 and overflow the stack) and -0659 (a `bool` map key can give an error message that isn't UTF-8). rmcp and ArtServer parse the JSON the clients send. The project owner allowed the same commands as for the update.
+
+| Command | Result |
+|---|---|
+| `cargo update -p serde_json --precise 1.0.157` | serde_json 1.0.151 → 1.0.157; no other version moved. Upstream's `main` has 1.0.157 too |
+| `cargo build --locked` | Succeeded in 2m 12s |
+| `cargo test --locked` | All 87 passed |
+| `cargo clippy --all-targets --locked` | No warnings |
+| `cargo fmt --check` | No changes |
+| `cargo deny check` | advisories, bans, licenses and sources ok. Warnings only that serde, serde_core and serde_derive 1.0.229 and pin-project-lite 0.2.17 are yanked (upstream's lock has the same versions) |
+| `cargo about generate about.hbs -o THIRD_PARTY_NOTICES.md` | Succeeded; only serde_json's version changed |
+
+### Next steps
+
+1. The project owner restarts ArtServer from the new build and checks it (a session, a document, text, the exports)
+2. Follow #11953; when a release has the fix, update and check that a font given by its Japanese name is stored by its English name and that the `.ai` opens in Illustrator without Missing Fonts
+3. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+4. Not done: the Windows build (by hand) since the update; the stress tests of 2026-10-21 again
+5. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to replace a crate in ArtServer until #11953 is fixed
+6. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
+7. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` and `font-name-ja-missing-fonts.png` while #11953 isn't fixed
