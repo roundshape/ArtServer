@@ -2408,10 +2408,11 @@ So the `.ai` side of #11953 is fixed in ArtServer, as far as the file shows. The
 
 The project owner opened `~/Desktop/artserver-output/font-name-ja-v0260.ai` in Illustrator: nothing came up, so no Missing Fonts dialog (環境にないフォント), which `font-name-ja.ai` of v0.25.2 had shown. The `.ai` side of #11953 is fixed in ArtServer. Whether the text opened as editable type was not asked.
 
-Claude drafted a comment for #11953 with this result and what is left (the SVG's `font-family` keeps the Japanese name, which #11955 covers). Not posted yet when this was written.
+Claude drafted a comment for #11953 with this result and what is left (the SVG's `font-family` keeps the Japanese name, which #11955 covers). The project owner posted it on 2026-12-17 (https://github.com/storytold/vectorcraft/issues/11953#issuecomment-7795448674).
+
+`update/vectorcraft-0.26.0` was merged into `main` (fast-forward, `8fb7ad2`) and pushed. The Linux CI (run 49977842243, `cargo check`) succeeded in about 7 minutes.
 
 ### Next steps
 
-1. The project owner posts the comment on #11953, which stays open for #11955
-2. The project owner restarts ArtServer from the new build and checks it from Claude Code
-3. The rest as in the entry above, from its step 4
+1. The project owner restarts ArtServer from the new build and checks it from Claude Code
+2. The rest as in the entry above, from its step 4
