@@ -19,7 +19,7 @@ with `deny.toml`). Two crates are under the Mozilla Public License 2.0, used unm
 
 ## VectorCraft
 
-- Source: https://github.com/storytold/vectorcraft (v0.25.3, commit `c390b247d77ec5ee50ac5e2bde6acb41c7fa8b9d`)
+- Source: https://github.com/storytold/vectorcraft (v0.26.0, commit `8b3e132210d20a4a8fbeb26c6a13215ad2b0c005`)
 - Crates used: `vectorcraft-engine`, `vectorcraft-render`, `vectorcraft-text`, `vectorcraft-mcp`, `vectorcraft-format` and the internal crates they depend on
 - License: MIT OR Apache-2.0
 - Copyright (c) 2026 ArtCraft Team and the VectorCraft contributors
@@ -38,7 +38,7 @@ VectorCraft compiles in the data below (VectorCraft `ASSETS.md`). Their notices 
 
 ## craft-libs
 
-- Source: https://github.com/storytold/craft-libs (rev `22334cf00f062aa4a34d8a4a26257e4397f46cb7`)
+- Source: https://github.com/storytold/craft-libs (rev `a4363336e19f4bdace98c2a4ea05e420e02ebe1c`)
 - Components: `craft` and the `craft-*` crates it and VectorCraft use (the [Rust crates](#rust-crates)
   section lists them), and the patched `krilla`, `hayro-syntax`, `hayro-interpret`, `hayro-jbig2`,
   `hayro-cmap`, `hayro-postscript`, `linesweeper` and `skrifa`
@@ -436,10 +436,10 @@ crates that use it.
 
 | License | Crates |
 |---|---|
-| MIT License | 482 |
+| MIT License | 489 |
 | Unicode License v3 | 33 |
 | ISC License | 21 |
-| BSD 3-Clause "New" or "Revised" License | 15 |
+| BSD 3-Clause "New" or "Revised" License | 16 |
 | Apache License 2.0 | 12 |
 | zlib License | 3 |
 | Independent JPEG Group License | 2 |
@@ -2046,6 +2046,7 @@ Used by:
 - [brotli-decompressor 5.0.3](https://github.com/dropbox/rust-brotli-decompressor)
 - [brotli-decompressor 6.4.2](https://github.com/dropbox/rust-brotli-decompressor)
 - [brotli 8.0.4](https://github.com/dropbox/rust-brotli)
+- [brotli 9.1.5](https://github.com/dropbox/rust-brotli)
 
 ```text
 Copyright (c) 2016 Dropbox, Inc.
@@ -3293,6 +3294,7 @@ DEALINGS IN THE SOFTWARE.
 Used by:
 
 - [brotli 8.0.4](https://github.com/dropbox/rust-brotli)
+- [brotli 9.1.5](https://github.com/dropbox/rust-brotli)
 
 ```text
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
@@ -3424,7 +3426,7 @@ SOFTWARE.
 
 Used by:
 
-- [form_urlencoded 1.2.2](https://github.com/servo/rust-url)
+- [form_urlencoded 1.2.3](https://github.com/servo/rust-url)
 
 ```text
 Copyright (c) 2013-2016 The rust-url developers
@@ -3460,7 +3462,9 @@ DEALINGS IN THE SOFTWARE.
 Used by:
 
 - [data-url 0.3.2](https://github.com/servo/rust-url)
+- [idna 1.1.0](https://github.com/servo/rust-url/)
 - [percent-encoding 2.3.2](https://github.com/servo/rust-url/)
+- [url 2.5.9](https://github.com/servo/rust-url)
 
 ```text
 Copyright (c) 2013-2025 The rust-url developers
@@ -5152,6 +5156,7 @@ DEALINGS IN THE SOFTWARE.
 Used by:
 
 - [svgtypes 0.16.1](https://github.com/linebender/svgtypes)
+- [ttf-parser 0.25.1](https://github.com/harfbuzz/ttf-parser)
 
 ```text
 Copyright (c) 2018 Yevhenii Reizner
@@ -6886,6 +6891,41 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
+- [idna_adapter 1.2.2](https://github.com/hsivonen/idna_adapter)
+
+```text
+Copyright (c) The rust-url developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+```
+
+### MIT License
+
+Used by:
+
 - [tar 0.4.46](https://github.com/composefs/tar-rs)
 
 ```text
@@ -7854,31 +7894,29 @@ SOFTWARE.
 
 Used by:
 
-- vectorcraft-affinity 0.25.3
-- vectorcraft-apischema 0.25.3
-- vectorcraft-brush 0.25.3
-- vectorcraft-cad 0.25.3
-- vectorcraft-color 0.25.3
-- vectorcraft-cut 0.25.3
-- vectorcraft-doc 0.25.3
-- vectorcraft-effects 0.25.3
-- vectorcraft-engine 0.25.3
-- vectorcraft-eps 0.25.3
-- vectorcraft-format 0.25.3
-- vectorcraft-geom 0.25.3
-- vectorcraft-js 0.25.3
-- vectorcraft-mcp 0.25.3
-- vectorcraft-metafile 0.25.3
-- vectorcraft-pathops 0.25.3
-- vectorcraft-pdf 0.25.3
-- vectorcraft-plugins 0.25.3
-- vectorcraft-render 0.25.3
-- vectorcraft-scriptcheck 0.25.3
-- vectorcraft-svg 0.25.3
-- vectorcraft-text 0.25.3
-- vectorcraft-three-d 0.25.3
-- vectorcraft-tools 0.25.3
-- vectorcraft-trace 0.25.3
+- vectorcraft-affinity 0.26.0
+- vectorcraft-apischema 0.26.0
+- vectorcraft-brush 0.26.0
+- vectorcraft-cad 0.26.0
+- vectorcraft-color 0.26.0
+- vectorcraft-cut 0.26.0
+- vectorcraft-doc 0.26.0
+- vectorcraft-effects 0.26.0
+- vectorcraft-engine 0.26.0
+- vectorcraft-eps 0.26.0
+- vectorcraft-format 0.26.0
+- vectorcraft-js 0.26.0
+- vectorcraft-mcp 0.26.0
+- vectorcraft-metafile 0.26.0
+- vectorcraft-pdf 0.26.0
+- vectorcraft-plugins 0.26.0
+- vectorcraft-render 0.26.0
+- vectorcraft-scriptcheck 0.26.0
+- vectorcraft-svg 0.26.0
+- vectorcraft-text 0.26.0
+- vectorcraft-three-d 0.26.0
+- vectorcraft-tools 0.26.0
+- vectorcraft-trace 0.26.0
 
 ```text
 MIT License
@@ -7947,7 +7985,9 @@ Used by:
 - [craft-cdr 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-cms 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-codepage 0.1.0](https://github.com/storytold/craft-libs)
+- [craft-color-transform 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-color-ui 0.1.0](https://github.com/storytold/craft-libs)
+- [craft-color 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-control-protocol 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-control 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-dds 0.1.0](https://github.com/storytold/craft-libs)
@@ -7968,6 +8008,7 @@ Used by:
 - [craft-i18n 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-image-codecs 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-jpeg 0.1.0](https://github.com/storytold/craft-libs)
+- [craft-jsonrpc 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-keymap 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-metadata 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-metafile 0.1.0](https://github.com/storytold/craft-libs)
@@ -7980,6 +8021,7 @@ Used by:
 - [craft-plotter 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-proof 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-ps 0.1.0](https://github.com/storytold/craft-libs)
+- [craft-psd 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-raster3d 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-stream-codecs 0.1.0](https://github.com/storytold/craft-libs)
 - [craft-svg 0.1.0](https://github.com/storytold/craft-libs)

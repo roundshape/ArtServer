@@ -2325,3 +2325,81 @@ The project owner asked for serde_json to move to 1.0.157, for the three advisor
 5. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9; process isolation; whether `list_fonts` returns the names in other languages as well; whether to replace a crate in ArtServer until #11953 is fixed
 6. Not answered yet: whether Illustrator opens the text of a v0.25.2 `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
 7. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*.ai` and `font-name-ja-missing-fonts.png` while #11953 isn't fixed
+
+## 2026-12-17 Updated to VectorCraft v0.26.0
+
+### Policy
+
+v0.26.0 came out on 2026-12-16 (`8b3e132`, 4,991 commits after v0.25.3; on the `release` branch, not an ancestor of `main`). The project owner asked what to do now, then for the update, on a branch of its own: `update/vectorcraft-0.26.0`, from `main` at `f504137`. The Rust update, the builds and the tests were named in the proposal the project owner agreed to. The defaults of the earlier updates stay: the new commands stay closed, and the allowlist keeps its 626 ids.
+
+### #11953: half of it is in v0.26.0
+
+- #11992 (merged 2026-12-13, `90fb18f`) is in v0.26.0: the `.ai` writer's `font_name` and `font_kept` resolve the stored name with `FontDb::canonical` first (`crates/eps/src/ai_editing/writer/texts.rs:631` and `:697`). A name asked for with a style its family lacks still falls back to `family-style`.
+- #11955 (the text commands store the family's own name) is open. On 2026-12-17 the maintainer asked for three changes: a test that panics before its checks, an error when a full face name and another `style` are given, and resolving the family once instead of per run. #11953 stays open.
+
+### What came in
+
+- Rust: `rust-version` is 1.100 (was 1.95), so ArtServer can't build with 1.99.1. `rustup update stable` moved this Mac to 1.100.1 (and rustup to 1.29.3). Rust comes from rustup here now (`~/.cargo/bin`; no Homebrew `rust`), unlike what design policy section 13.1 #2 said.
+- Packages: 649 → 652 in `Cargo.lock`, 564 names in the normal build (`cargo tree -e normal --target all`). New: craft-color, craft-color-transform, craft-jsonrpc, craft-psd and ttf-parser. Gone: vectorcraft-geom and vectorcraft-pathops, replaced by craft-geom and craft-pathops. No egui, winit or wgpu. serialport (MPL-2.0), nusb and rusb come only with vectorcraft-cut's `device` feature, which only upstream's desktop app turns on.
+- The 16 VectorCraft tools ArtServer publishes: no argument changed. The signatures ArtServer calls are the same.
+- `command.batch`: steps gained `fileAccess`, `requireSavePath` and `standalonePaints`. `batch_steps` (`src/policy.rs`) refuses a step with anything but `command` and `params`, so they don't pass.
+- `document.open`: new `svgSizing`; the default (`legacy`) reads an SVG at the size it did before.
+- Files and the network: nothing that opens ArtServer further was found in the diff (`file_access.rs` gained a check; the language packs and the host's font indexes work only after an app sets them up, which ArtServer doesn't do).
+- New commands: 19 (1,116 → 1,135 by the `cmd!` declarations, none removed), listed in design policy section 4.7.
+
+### What changed
+
+| Item | Details |
+|---|---|
+| `Cargo.toml` | The five VectorCraft revs to v0.26.0, `rust-version` 1.100. `[patch.crates-io]`: craft-libs `a436333` (was `22334cf`) and storytold/egui `2bb73d8` (was `6efc317`), the same crates. The release profile's `codegen-units` is 16, as upstream's is now (was 1) |
+| `Cargo.lock` | Resolved by `cargo fetch` from the lock of v0.25.3. url 2.5.8 → 2.5.9 (with form_urlencoded 1.2.3): the engine now uses url itself, and 2.5.8 has RUSTSEC-2026-0592 (a stack overflow in `Url::origin()`); upstream's lock still has 2.5.8 |
+| `deny.toml` | RUSTSEC-2026-0192 ignored with its reason: ttf-parser is unmaintained, with no version to move to. Only Create Font uses it (`font_design.rs`, `font_export.rs`), through `document.exportFont` and the five other commands, all closed |
+| `about.toml` | `clarify` entries for the four new craft-libs crates; those of vectorcraft-geom and vectorcraft-pathops removed. The license files of VectorCraft and craft-libs have the same checksums |
+| `about.hbs`, `THIRD_PARTY_NOTICES.md` | The versions and commits; generated again. No new data compiled in that needs a notice |
+| `README.md`, `README.ja.md` | Rust 1.100 or later |
+| `docs/design-policy.md`, `docs/architecture.md` | The referenced commit, Rust, the new commands |
+
+`src/` and `tests/` are unchanged.
+
+### Commands run and results
+
+| Command | Result |
+|---|---|
+| `cargo build --locked` | Succeeded in 4m 20s, no warnings |
+| `cargo test --locked` | All 87 passed (60 unit, 25 E2E, 2 for the PDF backend) |
+| `cargo clippy --all-targets --locked` | No warnings |
+| `cargo fmt --check` | No changes |
+| `cargo deny check` | advisories, bans, licenses and sources ok. Warnings only that serde, serde_core and serde_derive 1.0.229 and pin-project-lite 0.2.17 are yanked, as before |
+| `cargo about generate about.hbs -o THIRD_PARTY_NOTICES.md` | Succeeded |
+
+### Checked with a running server
+
+The new build ran for a moment on 127.0.0.1:8479 with a token of its own, then was stopped. A session, a document, `add_text`, `draw_shape`, a preview, `list_fonts` with `ヒラギノ角ゴ`, and exports in all five formats worked without an error.
+
+The same text as on 2026-12-06, with the font given in Japanese (`ヒラギノ角ゴ ProN`) and in English:
+
+| | v0.25.2, in Japanese | v0.26.0, in Japanese | v0.26.0, in English |
+|---|---|---|---|
+| The font in the `.ai`'s editing data | `ヒラギノ角ゴ ProN-W3` | `HiraKakuProN-W3` | `HiraKakuProN-W3` |
+| `.ai` export's warnings | `TYPE_ATTRIBUTES` | None | None |
+| SVG's `font-family` | `'ヒラギノ角ゴ ProN', sans-serif` | The same | `'Hiragino Kaku Gothic ProN', sans-serif` |
+
+So the `.ai` side of #11953 is fixed in ArtServer, as far as the file shows. The SVG still carries the Japanese name, as #11955 isn't in. The two `.ai` files are `~/Desktop/artserver-output/font-name-ja-v0260.ai` and `font-name-en-v0260.ai`.
+
+### Not checked
+
+- Illustrator with the two files above
+- From Claude Code, the Windows build (by hand) and the Linux CI (not pushed)
+- The release build with `codegen-units` 16
+
+### Next steps
+
+1. The project owner opens `font-name-ja-v0260.ai` in Illustrator and checks that Missing Fonts doesn't appear; then a comment on #11953 with the result (Claude drafts it, the project owner posts it)
+2. The project owner restarts ArtServer from the new build and checks it from Claude Code
+3. Merge `update/vectorcraft-0.26.0` into `main`, push, and check the Linux CI
+4. Follow #11955; when a release has it, check that a font given by its Japanese name is stored by its English name
+5. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+6. Not done: the Windows build (by hand) since v0.16.0; the stress tests of 2026-10-21 again
+7. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9 (3.15.0 is out); process isolation; whether `list_fonts` returns the names in other languages as well
+8. Not answered yet: whether Illustrator opens the text of the `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
+9. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*` while #11953 is open

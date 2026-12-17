@@ -19,6 +19,7 @@ ignore = [
     { id = "RUSTSEC-2026-0371", reason = "zbus_names is merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus 5)" },
     { id = "RUSTSEC-2026-0370", reason = "zvariant is merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus 5)" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive is merged into zbus 6. Linux only, through vectorcraft-engine's keyring store (zbus 5)" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser is unmaintained. vectorcraft-engine's Create Font uses it (document.exportFont and others), which ArtServer keeps closed" },
 ]
 
 [licenses]
