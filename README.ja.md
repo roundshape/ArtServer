@@ -20,12 +20,21 @@ AIエージェントがネットワーク経由の [MCP](https://modelcontextpro
 
 ## 必要なもの
 
-- Rust 1.100 以上
+- Rust 1.100 以上。入っていなければ [rustup](https://rustup.rs/) で入れる。版は `rustc --version` で確かめられ、古ければ `rustup update stable` で上げる（rustup で入れた場合）
 - macOS（Apple Silicon で開発・動作確認をしている）
 - Linux・Windows は、ビルドが通ることだけを GitHub Actions で確認している（Linux は push のたびに `cargo check` でコンパイルを確認し、完全なビルドはどちらも手動で実行したときに行う）。動作は確認していない
 - 初回ビルド時に crates.io と GitHub（storytold/vectorcraft、storytold/craft-libs）へ接続できること
 
 ## ビルド
+
+最初の1回だけ、リポジトリを取得します。ビルドと起動のコマンドは、取得した `ArtServer` フォルダの中で実行します。
+
+```sh
+git clone https://github.com/roundshape/ArtServer.git
+cd ArtServer
+```
+
+ビルドします。
 
 ```sh
 cargo build            # 開発用。バイナリは target/debug/artserver

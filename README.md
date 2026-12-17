@@ -20,12 +20,21 @@ A headless vector graphics server that AI agents operate over the network throug
 
 ## Requirements
 
-- Rust 1.100 or later
+- Rust 1.100 or later. If you don't have it, install it with [rustup](https://rustup.rs/). Check the version with `rustc --version`; if it is older, update it with `rustup update stable` (when installed with rustup)
 - macOS (developed and tested on Apple Silicon)
 - On Linux and Windows, only the build is checked (on GitHub Actions: Linux is compiled with `cargo check` on every push, and both are fully built when their workflows are run by hand). Running on them has not been tested
 - Access to crates.io and GitHub (storytold/vectorcraft, storytold/craft-libs) for the first build
 
 ## Build
+
+Get the repository (first time only). Run the build and start commands inside its `ArtServer` folder.
+
+```sh
+git clone https://github.com/roundshape/ArtServer.git
+cd ArtServer
+```
+
+Then build:
 
 ```sh
 cargo build            # for development; the binary is target/debug/artserver
