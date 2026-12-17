@@ -2416,3 +2416,18 @@ Claude drafted a comment for #11953 with this result and what is left (the SVG's
 
 1. The project owner restarts ArtServer from the new build and checks it from Claude Code
 2. The rest as in the entry above, from its step 4
+
+## 2026-12-17 Checked from Claude Code with VectorCraft v0.26.0
+
+The project owner restarted ArtServer from the new build (the process started at 13:52:52, from `target/debug/artserver` built at 13:34:29) and tried it from Claude Code: it worked. What was called was not recorded.
+
+`/mcp` didn't list `artserver` at first: it was registered (local scope) for `ArtServerWork/ArtServer` and for the old place of the folder, not for `ArtServerWork`, where Claude Code was started. Registered there too with `claude mcp add`, at the project owner's word; Claude Code has to be started again to read it.
+
+### Next steps
+
+1. Follow #11955; when a release has it, check that a font given by its Japanese name is stored by its English name
+2. When an alert comes: read it, fix by hand, and check the change to `Cargo.lock`
+3. Not done: the Windows build (by hand) since v0.16.0; the stress tests of 2026-10-21 again; the release build with `codegen-units` 16
+4. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9 (3.15.0 is out); process isolation; whether `list_fonts` returns the names in other languages as well
+5. Not answered yet: whether Illustrator opens the text of the `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
+6. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*` while #11953 is open
