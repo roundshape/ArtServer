@@ -2403,3 +2403,15 @@ So the `.ai` side of #11953 is fixed in ArtServer, as far as the file shows. The
 7. Not decided: which new commands to open (can wait); what `render_preview` does with `traceViews`; whether to follow rmcp past 3.9 (3.15.0 is out); process isolation; whether `list_fonts` returns the names in other languages as well
 8. Not answered yet: whether Illustrator opens the text of the `.ai` as editable type, and so whether the descriptions of `export_document` and the README still hold; the Character panel for the English line of `font-name-both.ai`
 9. `~/Desktop/artserver-output/issue-4128-check.*` (`.vectorcraft`, `.ai`, `.svg`) and `rmcp39-check.ai` can be deleted on the project owner's word. Keep `font-name-*` while #11953 is open
+
+## 2026-12-17 Illustrator: the font given by its Japanese name is found with v0.26.0
+
+The project owner opened `~/Desktop/artserver-output/font-name-ja-v0260.ai` in Illustrator: nothing came up, so no Missing Fonts dialog (環境にないフォント), which `font-name-ja.ai` of v0.25.2 had shown. The `.ai` side of #11953 is fixed in ArtServer. Whether the text opened as editable type was not asked.
+
+Claude drafted a comment for #11953 with this result and what is left (the SVG's `font-family` keeps the Japanese name, which #11955 covers). Not posted yet when this was written.
+
+### Next steps
+
+1. The project owner posts the comment on #11953, which stays open for #11955
+2. The project owner restarts ArtServer from the new build and checks it from Claude Code
+3. The rest as in the entry above, from its step 4
